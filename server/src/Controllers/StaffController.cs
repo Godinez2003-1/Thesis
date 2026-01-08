@@ -12,26 +12,84 @@ namespace src.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class StaffController : BaseController<Staff, StaffResponseDto>
+    public class StaffController : ControllerBase
     {
         readonly IStaffHelper _helper;
-        public StaffController(IStaffHelper helper) : base(helper)
+        public StaffController(IStaffHelper helper)
         {
             _helper = helper;
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync(int page = 1, int pageSize = 10)
+        {
+            var results = await _helper.GetAllAsync(page, pageSize);
+            return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetByIdAsync(Guid id)
+        {
+            var result = await _helper.GetByIdAsync(id);
+            return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", result));
+        }
+
         [HttpPost]
-        public async Task<IActionResult> AddAsync(CreateStaffDto dto)
+        public async Task<IActionResult> AddAsync(CreateStaffWithStationDto dto)
         {
             await _helper.AddAsync(dto);
             return StatusCode(201, ApiResponseDto.Success("Added successfuly"));
         }
 
         [HttpPut]
-        public async Task<IActionResult> UpdateAsync(Guid id, EditStaffDto dto)
+        public async Task<IActionResult> UpdateAsync(Guid id, EditStaffWithStationDto dto)
         {
             await _helper.UpdateAsync(id, dto);
             return StatusCode(200, ApiResponseDto.Success("Updated successfuly"));
         }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteAsync(Guid id)
+        {
+            await _helper.DeleteAsync(id);
+            return StatusCode(204, ApiResponseDto.Success("Deleted successfuly"));
+        }
+
+        // [HttpGet("unassign")]
+        // public async Task<IActionResult> GetAllUnassignedAsync()
+        // {
+        //     var results = await _helper.GetAllUnassignedStaffAsync();
+        //     return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
+        // }
+
+        // [HttpGet("assign/{stationId}")]
+        // public async Task<IActionResult> GetAllAssignedAsync(Guid stationId)
+        // {
+        //     var results = await _helper.GetAllByStationIdAsync(stationId);
+        //     return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
+        // }
+
+        [HttpPost("assign")]
+        public async Task<IActionResult> AssignAsync([FromQuery] Guid staffId, [FromBody] List<Guid> stationIds)
+        {
+            await _helper.AddStaffToStationAsync(staffId, stationIds);
+            return StatusCode(201, ApiResponseDto.Success("Assigned successfuly"));
+        }
+
+        [HttpGet("assign/station")]
+        public async Task<IActionResult> GetStaffAssignedToStationAsync([FromQuery] Guid staffId)
+        {
+            var results = await _helper.GetStaffAssignedStationAsync(staffId);
+            return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
+        }
+
+        [HttpPost("assign/assignment")]
+        public async Task<IActionResult> AssignAssignmentAsync([FromQuery] Guid staffId, [FromQuery] Guid assignmentId)
+        {
+            await _helper.AssignStaffToAssignmentAsync(staffId, assignmentId);
+            return StatusCode(201, ApiResponseDto.Success("Assigned successfuly"));
+        }
+
+
     }
 }

@@ -9,77 +9,75 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as StationsIndexRouteImport } from './routes/stations/index'
 import { Route as StaffsIndexRouteImport } from './routes/staffs/index'
-import { Route as StaffsAddRouteImport } from './routes/staffs/add'
-import { Route as StaffsStaffIdIndexRouteImport } from './routes/staffs/$staffId/index'
-import { Route as StaffsStaffIdEditRouteImport } from './routes/staffs/$staffId/edit'
+import { Route as ShiftsIndexRouteImport } from './routes/shifts/index'
+import { Route as StaffsTestRouteImport } from './routes/staffs/test'
 
+const StationsIndexRoute = StationsIndexRouteImport.update({
+  id: '/stations/',
+  path: '/stations/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StaffsIndexRoute = StaffsIndexRouteImport.update({
   id: '/staffs/',
   path: '/staffs/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StaffsAddRoute = StaffsAddRouteImport.update({
-  id: '/staffs/add',
-  path: '/staffs/add',
+const ShiftsIndexRoute = ShiftsIndexRouteImport.update({
+  id: '/shifts/',
+  path: '/shifts/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StaffsStaffIdIndexRoute = StaffsStaffIdIndexRouteImport.update({
-  id: '/staffs/$staffId/',
-  path: '/staffs/$staffId/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StaffsStaffIdEditRoute = StaffsStaffIdEditRouteImport.update({
-  id: '/staffs/$staffId/edit',
-  path: '/staffs/$staffId/edit',
+const StaffsTestRoute = StaffsTestRouteImport.update({
+  id: '/staffs/test',
+  path: '/staffs/test',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/staffs/add': typeof StaffsAddRoute
+  '/staffs/test': typeof StaffsTestRoute
+  '/shifts': typeof ShiftsIndexRoute
   '/staffs': typeof StaffsIndexRoute
-  '/staffs/$staffId/edit': typeof StaffsStaffIdEditRoute
-  '/staffs/$staffId': typeof StaffsStaffIdIndexRoute
+  '/stations': typeof StationsIndexRoute
 }
 export interface FileRoutesByTo {
-  '/staffs/add': typeof StaffsAddRoute
+  '/staffs/test': typeof StaffsTestRoute
+  '/shifts': typeof ShiftsIndexRoute
   '/staffs': typeof StaffsIndexRoute
-  '/staffs/$staffId/edit': typeof StaffsStaffIdEditRoute
-  '/staffs/$staffId': typeof StaffsStaffIdIndexRoute
+  '/stations': typeof StationsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/staffs/add': typeof StaffsAddRoute
+  '/staffs/test': typeof StaffsTestRoute
+  '/shifts/': typeof ShiftsIndexRoute
   '/staffs/': typeof StaffsIndexRoute
-  '/staffs/$staffId/edit': typeof StaffsStaffIdEditRoute
-  '/staffs/$staffId/': typeof StaffsStaffIdIndexRoute
+  '/stations/': typeof StationsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/staffs/add'
-    | '/staffs'
-    | '/staffs/$staffId/edit'
-    | '/staffs/$staffId'
+  fullPaths: '/staffs/test' | '/shifts' | '/staffs' | '/stations'
   fileRoutesByTo: FileRoutesByTo
-  to: '/staffs/add' | '/staffs' | '/staffs/$staffId/edit' | '/staffs/$staffId'
-  id:
-    | '__root__'
-    | '/staffs/add'
-    | '/staffs/'
-    | '/staffs/$staffId/edit'
-    | '/staffs/$staffId/'
+  to: '/staffs/test' | '/shifts' | '/staffs' | '/stations'
+  id: '__root__' | '/staffs/test' | '/shifts/' | '/staffs/' | '/stations/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  StaffsAddRoute: typeof StaffsAddRoute
+  StaffsTestRoute: typeof StaffsTestRoute
+  ShiftsIndexRoute: typeof ShiftsIndexRoute
   StaffsIndexRoute: typeof StaffsIndexRoute
-  StaffsStaffIdEditRoute: typeof StaffsStaffIdEditRoute
-  StaffsStaffIdIndexRoute: typeof StaffsStaffIdIndexRoute
+  StationsIndexRoute: typeof StationsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/stations/': {
+      id: '/stations/'
+      path: '/stations'
+      fullPath: '/stations'
+      preLoaderRoute: typeof StationsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/staffs/': {
       id: '/staffs/'
       path: '/staffs'
@@ -87,35 +85,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/staffs/add': {
-      id: '/staffs/add'
-      path: '/staffs/add'
-      fullPath: '/staffs/add'
-      preLoaderRoute: typeof StaffsAddRouteImport
+    '/shifts/': {
+      id: '/shifts/'
+      path: '/shifts'
+      fullPath: '/shifts'
+      preLoaderRoute: typeof ShiftsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/staffs/$staffId/': {
-      id: '/staffs/$staffId/'
-      path: '/staffs/$staffId'
-      fullPath: '/staffs/$staffId'
-      preLoaderRoute: typeof StaffsStaffIdIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/staffs/$staffId/edit': {
-      id: '/staffs/$staffId/edit'
-      path: '/staffs/$staffId/edit'
-      fullPath: '/staffs/$staffId/edit'
-      preLoaderRoute: typeof StaffsStaffIdEditRouteImport
+    '/staffs/test': {
+      id: '/staffs/test'
+      path: '/staffs/test'
+      fullPath: '/staffs/test'
+      preLoaderRoute: typeof StaffsTestRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  StaffsAddRoute: StaffsAddRoute,
+  StaffsTestRoute: StaffsTestRoute,
+  ShiftsIndexRoute: ShiftsIndexRoute,
   StaffsIndexRoute: StaffsIndexRoute,
-  StaffsStaffIdEditRoute: StaffsStaffIdEditRoute,
-  StaffsStaffIdIndexRoute: StaffsStaffIdIndexRoute,
+  StationsIndexRoute: StationsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

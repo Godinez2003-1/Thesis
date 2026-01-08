@@ -8,9 +8,18 @@ using src.Entities;
 
 namespace src.Helpers.Interfaces
 {
-    public interface IStaffHelper : IBaseHelper<Staff, StaffResponseDto>
+    public interface IStaffHelper
     {
-        Task AddAsync(CreateStaffDto dto);
-        Task UpdateAsync(Guid id, EditStaffDto dto);
+        Task<PagedResultDto<StaffResponseDto>> GetAllAsync(int page, int pageSize);
+        Task<StaffResponseDto> GetByIdAsync(Guid id);
+        Task AddAsync(CreateStaffWithStationDto dto);
+        Task UpdateAsync(Guid id, EditStaffWithStationDto dto);
+        Task DeleteAsync(Guid id);
+        Task AddStaffToStationAsync(Guid staffId, List<Guid> stationIds);
+        // Task<IEnumerable<StaffNameDto>> GetAllUnassignedStaffAsync();
+        // Task AssignStaffToStationAsync(Guid staffId, Guid stationId);
+        // Task<IEnumerable<StaffNameDto>> GetAllByStationIdAsync(Guid stationId);
+        Task AssignStaffToAssignmentAsync(Guid staffId, Guid assignmentId);
+        Task<IEnumerable<StationResponseDto>> GetStaffAssignedStationAsync(Guid staffId);
     }
 }

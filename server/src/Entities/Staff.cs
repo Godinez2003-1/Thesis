@@ -42,6 +42,9 @@ namespace src.Entities
         [Required]
         [StringLength(100)]
         public string Password { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public Guid? AssignmentId { get; set; }
+        public Assignment Assignment { get; set; } = default!;
     }
 
 }

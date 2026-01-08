@@ -1,5 +1,5 @@
-import DataTable from "@/components/StaffTable"
-import {Button} from "@/components/ui/button"
+import {AddStaffModal} from "@/components/staff/AddStaffModal"
+import StaffTable from "@/components/staff/StaffTable"
 import {Input} from "@/components/ui/input"
 import {
     Pagination,
@@ -12,7 +12,7 @@ import {
 import {fetchAllStaffAsync} from "@/services/staff.service"
 import type {StaffProps} from "@/types/staff.type"
 import {useQuery} from "@tanstack/react-query"
-import {createFileRoute, useNavigate} from "@tanstack/react-router"
+import {createFileRoute} from "@tanstack/react-router"
 import {useEffect, useState, type ChangeEvent} from "react"
 
 export const Route = createFileRoute("/staffs/")({
@@ -20,7 +20,6 @@ export const Route = createFileRoute("/staffs/")({
 })
 
 function RouteComponent() {
-    const navigate = useNavigate()
     const [page, setPage] = useState<number>(1)
 
     const {isPending, data: response} = useQuery({
@@ -82,22 +81,22 @@ function RouteComponent() {
 
     return (
         <div className="w-screen flex flex-col px-10 py-4">
-            <h1 className="text-2xl font-bold mb-5 text-center">
-                Staff Information Management
-            </h1>
+            <div className="flex flex-row justify-between my-5">
+                <h1 className="text-2xl font-bold mb-5 text-center">
+                    Staff Information Management
+                </h1>
 
-            <div className="flex mb-4 gap-2">
-                <Input
-                    type="email"
-                    placeholder="Search email"
-                    onChange={handleSearch}
-                />
-                <Button onClick={() => navigate({to: "/staffs/add"})}>
-                    Add
-                </Button>
+                <div className="flex mb-4 gap-2">
+                    <Input
+                        type="email"
+                        placeholder="Search email"
+                        onChange={handleSearch}
+                    />
+                    <AddStaffModal />
+                </div>
             </div>
 
-            <DataTable headers={headers} values={search ?? []} />
+            <StaffTable headers={headers} values={search ?? []} />
 
             <p className="text-sm text-muted-foreground mb-2">
                 Showing {response?.data.totalCount === 0 ? 0 : page}–

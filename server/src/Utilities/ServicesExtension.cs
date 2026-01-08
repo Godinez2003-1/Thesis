@@ -47,13 +47,19 @@ namespace src.Utilities
 
         public static IServiceCollection AddRepositories(this IServiceCollection services)
         {
-            services.AddScoped<IStaffRepository, StaffRepository>();
+            services.AddScoped<IStaffRepository, StaffRepository>()
+                .AddScoped<IShiftRepository, ShiftRepository>()
+                .AddScoped<IStationRepository, StationRepository>()
+                .AddScoped<IAssignmentRepository, AssignmentRepository>();
             return services;
         }
 
         public static IServiceCollection AddHelpers(this IServiceCollection services)
         {
-            services.AddScoped<IStaffHelper, StaffHelper>();
+            services.AddScoped<IStaffHelper, StaffHelper>()
+                .AddScoped<IShiftHelper, ShiftHelper>()
+                .AddScoped<IStationHelper, StationHelper>()
+                .AddScoped<IAssignmentHelper, AssignmentHelper>();
             return services;
         }
     }

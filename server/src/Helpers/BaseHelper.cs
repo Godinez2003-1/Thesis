@@ -9,45 +9,12 @@ using src.Repositories.Interfaces;
 
 namespace src.Helpers
 {
-    public abstract class BaseHelper<TEntity, TDto> : IBaseHelper<TEntity, TDto> where TEntity : class where TDto : class
+    public abstract class BaseHelper
     {
         protected readonly IMapper _mapper;
-        readonly IBaseRepository<TEntity> _baseRepository;
-        public BaseHelper(IMapper mapper, IBaseRepository<TEntity> repository)
+        public BaseHelper(IMapper mapper)
         {
             _mapper = mapper;
-            _baseRepository = repository;
         }
-
-        public async Task DeleteAsync(Guid id)
-        {
-            await _baseRepository.DeleteAsync(id);
-        }
-
-        public async Task<PagedResultDto<TDto>> GetAllAsync(int page, int pageSize)
-        {
-            if (page <= 0) page = 1;
-            if (pageSize <= 10) pageSize = 10;
-
-            var (entities, count) = await _baseRepository.GetAllAsync(page, pageSize);
-            var items = _mapper.Map<IEnumerable<TDto>>(entities);
-
-            return new PagedResultDto<TDto>
-            {
-                Items = items,
-                Page = page,
-                PageSize = pageSize,
-                TotalCount = count
-            };
-        }
-
-        public async Task<TDto> GetByIdAsync(Guid id)
-        {
-            var entity = await _baseRepository.GetByIdAsync(id);
-            var mapped = _mapper.Map<TDto>(entity);
-            return mapped;
-        }
-
-
     }
 }

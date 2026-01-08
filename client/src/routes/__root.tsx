@@ -41,7 +41,7 @@ function RootComponent() {
 
     const routesWithActive = routes.map((route) => ({
         ...route,
-        isActive: location.pathname === route.to,
+        isActive: location.pathname.startsWith(route.to),
     }))
 
     return (

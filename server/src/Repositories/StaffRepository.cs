@@ -2,32 +2,138 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using src.Data;
 using src.Dtos;
 using src.Dtos.Responses;
 using src.Entities;
+using src.Enums;
 using src.Repositories.Interfaces;
 
 namespace src.Repositories
 {
-    public class StaffRepository : BaseRepository<Staff>, IStaffRepository
+    public class StaffRepository : BaseRepository, IStaffRepository
     {
-        public StaffRepository(OptiSchedDbContext context, ILogger<StaffRepository> logger) : base(context, logger)
+        public StaffRepository(OptiSchedDbContext context) : base(context)
         {
 
         }
-        public async Task AddAsync(Staff entity)
+
+        public async Task<(IEnumerable<Staff> entities, int count)> GetPaginatedStaffsAsync(int page, int pageSize)
         {
-            await _context.Staffs.AddAsync(entity);
+            var query = _context.Staffs.AsQueryable();
+            var count = _context.Staffs.Count();
+
+            var staffs = await query.OrderByDescending(s => s.CreatedAt).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+            return (staffs, count);
+        }
+
+        public async Task<Staff> GetByIdAsync(Guid id) => await _context.Staffs.FindAsync(id) ?? throw new KeyNotFoundException("Staff not found");
+
+        public async Task AddAsync(Staff entity, List<Guid> stationIds)
+        {
+            var staff = await _context.Staffs.AddAsync(entity);
+            await _context.SaveChangesAsync();
+
+            var staffId = staff.Entity.StaffId;
+
+            if (stationIds == null)
+            {
+                await _context.SaveChangesAsync();
+                return;
+            }
+
+            await _context.StaffStations.AddRangeAsync(stationIds.Select(id => new StaffStation { StaffId = staffId, StationId = id }));
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(Guid id, EditStaffDto dto)
+        public async Task UpdateAsync(Guid id, EditStaffDto dto, List<Guid>? stationIds)
         {
             var trackedEntity = await GetByIdAsync(id);
             _context.Entry(trackedEntity).CurrentValues.SetValues(dto);
+
+            var staffStations = await _context.StaffStations.Where(ss => ss.StaffId == id).ToListAsync();
+            _context.StaffStations.RemoveRange(staffStations);
+
+            if (stationIds == null)
+            {
+                await _context.SaveChangesAsync();
+                return;
+            }
+            await _context.StaffStations.AddRangeAsync(stationIds.Select(stationId => new StaffStation { StaffId = id, StationId = stationId }));
             await _context.SaveChangesAsync();
         }
 
+        public async Task DeleteAsync(Guid id)
+        {
+            var staff = await GetByIdAsync(id);
+
+            _context.Staffs.Remove(staff);
+            await _context.SaveChangesAsync();
+        }
+
+
+
+        // public async Task<IEnumerable<Staff>> GetAllUnassignedStaffAsync()
+        // {
+        //     return await _context.Staffs.Where(s => s.StationId == null && s.Role == Role.Staff)
+        //         .Select(s => new Staff
+        //         {
+        //             StaffId = s.StaffId,
+        //             FirstName = s.FirstName,
+        //             MiddleName = s.MiddleName,
+        //             LastName = s.LastName
+        //         }).ToListAsync();
+        // }
+
+        // public async Task AssignStaffToStationAsync(Guid staffId, Guid stationId)
+        // {
+        //     var staff = await GetByIdAsync(staffId);
+        //     staff.StationId = stationId;
+        //     await _context.SaveChangesAsync();
+        // }
+
+        public async Task AssignStaffToAssignmentAsync(Guid staffId, Guid assignmentId)
+        {
+            var staff = await GetByIdAsync(staffId);
+            staff.AssignmentId = assignmentId;
+            await _context.SaveChangesAsync();
+        }
+
+        // public async Task<IEnumerable<Staff>> GetAllByStationIdAsync(Guid stationId)
+        // {
+        //     return await _context.Staffs.Where(s => s.StationId == stationId)
+        //         .Select(s => new Staff()
+        //         {
+        //             StaffId = s.StaffId,
+        //             FirstName = s.FirstName,
+        //             MiddleName = s.MiddleName,
+        //             LastName = s.LastName
+        //         }).ToListAsync();
+        // }
+
+        public async Task<bool> ExistsAsync(Guid id)
+        {
+            return await _context.Staffs.AnyAsync(s => s.StaffId == id);
+        }
+
+        public async Task AddStaffToStationAsync(Guid staffId, List<Guid> stationIds)
+        {
+            var staffStations = stationIds.Select(id => new StaffStation { StaffId = staffId, StationId = id }).ToList();
+            await _context.StaffStations.AddRangeAsync(staffStations);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<IEnumerable<StationResponseDto>> GetStaffAssignedStationAsync(Guid staffId)
+        {
+            var stations = await _context.StaffStations.Include(ss => ss.Station)
+                .Where(ss => ss.StaffId == staffId)
+                .Select(ss => new StationResponseDto()
+                {
+                    StationId = ss.StationId,
+                    StationName = ss.Station.StationName
+                }).ToListAsync();
+            return stations;
+        }
     }
 }

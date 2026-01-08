@@ -37,7 +37,6 @@ namespace src.Middlewares
             {
                 ArgumentException ex => ((int)HttpStatusCode.BadRequest, ex.Message, ex.StackTrace),
                 KeyNotFoundException ex => ((int)HttpStatusCode.NotFound, ex.Message, ex.StackTrace),
-                SqlException ex => ((int)HttpStatusCode.InternalServerError, ex.Message, ex.StackTrace),
                 _ => ((int)HttpStatusCode.InternalServerError, exception.Message, exception.StackTrace)
             };
 

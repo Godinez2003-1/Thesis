@@ -8,9 +8,20 @@ using src.Entities;
 
 namespace src.Repositories.Interfaces
 {
-    public interface IStaffRepository : IBaseRepository<Staff>
+    public interface IStaffRepository
     {
-        Task AddAsync(Staff entity);
-        Task UpdateAsync(Guid id, EditStaffDto dto);
+        Task<(IEnumerable<Staff> entities, int count)> GetPaginatedStaffsAsync(int page, int pageSize);
+        Task<Staff> GetByIdAsync(Guid id);
+        Task AddAsync(Staff entity, List<Guid> stationIds);
+        Task UpdateAsync(Guid id, EditStaffDto dto, List<Guid>? stationIds);
+        Task DeleteAsync(Guid id);
+        // Task<IEnumerable<Staff>> GetAllUnassignedStaffAsync();
+        // Task AssignStaffToStationAsync(Guid staffId, Guid stationId);
+        // Task<IEnumerable<Staff>> GetAllByStationIdAsync(Guid stationId);
+
+        Task<IEnumerable<StationResponseDto>> GetStaffAssignedStationAsync(Guid staffId);
+        Task AddStaffToStationAsync(Guid staffId, List<Guid> stationIds);
+        Task<bool> ExistsAsync(Guid id);
+        Task AssignStaffToAssignmentAsync(Guid staffId, Guid assignmentId);
     }
 }
