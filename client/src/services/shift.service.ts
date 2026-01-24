@@ -68,7 +68,6 @@ export async function editShiftAsync(
         breakStart: `${data.breakStart}:00`,
         breakEnd: `${data.breakEnd}:00`,
     }
-    console.log(sanitized)
     try {
         const {
             data: {success, message},
@@ -88,6 +87,18 @@ export async function deleteShiftByIdAsync(
             data: {message, success},
         } = await axios.delete(`${baseUrl}/shift/${shiftId}`)
         return {message, success}
+    } catch (error) {
+        console.log(error)
+        throw error
+    }
+}
+
+export async function fetchShiftsAsync(): Promise<ApiResponse<ShiftProps[]>> {
+    try {
+        const {
+            data: {success, message, data},
+        } = await axios.get(`${baseUrl}/shift/all`)
+        return {success, message, data}
     } catch (error) {
         console.log(error)
         throw error

@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using Hangfire;
 using Microsoft.EntityFrameworkCore;
 using src.Data;
 using src.Helpers;
@@ -50,7 +52,8 @@ namespace src.Utilities
             services.AddScoped<IStaffRepository, StaffRepository>()
                 .AddScoped<IShiftRepository, ShiftRepository>()
                 .AddScoped<IStationRepository, StationRepository>()
-                .AddScoped<IAssignmentRepository, AssignmentRepository>();
+                .AddScoped<IAssignmentRepository, AssignmentRepository>()
+                .AddScoped<IScheduleRepository, ScheduleRepository>();
             return services;
         }
 
@@ -59,7 +62,17 @@ namespace src.Utilities
             services.AddScoped<IStaffHelper, StaffHelper>()
                 .AddScoped<IShiftHelper, ShiftHelper>()
                 .AddScoped<IStationHelper, StationHelper>()
-                .AddScoped<IAssignmentHelper, AssignmentHelper>();
+                .AddScoped<IAssignmentHelper, AssignmentHelper>()
+                .AddScoped<IScheduleHelper, ScheduleHelper>();
+            return services;
+        }
+
+        public static IServiceCollection AddHangfireService(this IServiceCollection services, IConfiguration configuration)
+        {
+            var connectionString = "Server=LAPTOP-UO5AT831\\SQLEXPRESS;Database=HangfireDb;Trusted_Connection=True;TrustServerCertificate=True;";
+            services.AddHangfire(configuration => configuration.UseSqlServerStorage(connectionString));
+
+            services.AddHangfireServer();
             return services;
         }
     }

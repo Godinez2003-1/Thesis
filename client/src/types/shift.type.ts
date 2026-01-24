@@ -3,5 +3,7 @@ export type ShiftProps = {
     shiftName: string
     timeIn: string
     timeOut: string
+    breakStart: string
+    breakEnd: string
     createdAt: string
 }

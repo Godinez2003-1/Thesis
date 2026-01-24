@@ -230,8 +230,8 @@ export function EditStaffModal({
                                                                         selected.includes(
                                                                             station.stationId
                                                                         )
-                                                                            ? "opacity-100"
-                                                                            : "opacity-0"
+                                                                            ? "opacity-100 border"
+                                                                            : "opacity-0 border"
                                                                     )}
                                                                 />
                                                                 {

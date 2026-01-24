@@ -73,45 +73,6 @@ namespace src.Repositories
         }
 
 
-
-        // public async Task<IEnumerable<Staff>> GetAllUnassignedStaffAsync()
-        // {
-        //     return await _context.Staffs.Where(s => s.StationId == null && s.Role == Role.Staff)
-        //         .Select(s => new Staff
-        //         {
-        //             StaffId = s.StaffId,
-        //             FirstName = s.FirstName,
-        //             MiddleName = s.MiddleName,
-        //             LastName = s.LastName
-        //         }).ToListAsync();
-        // }
-
-        // public async Task AssignStaffToStationAsync(Guid staffId, Guid stationId)
-        // {
-        //     var staff = await GetByIdAsync(staffId);
-        //     staff.StationId = stationId;
-        //     await _context.SaveChangesAsync();
-        // }
-
-        public async Task AssignStaffToAssignmentAsync(Guid staffId, Guid assignmentId)
-        {
-            var staff = await GetByIdAsync(staffId);
-            staff.AssignmentId = assignmentId;
-            await _context.SaveChangesAsync();
-        }
-
-        // public async Task<IEnumerable<Staff>> GetAllByStationIdAsync(Guid stationId)
-        // {
-        //     return await _context.Staffs.Where(s => s.StationId == stationId)
-        //         .Select(s => new Staff()
-        //         {
-        //             StaffId = s.StaffId,
-        //             FirstName = s.FirstName,
-        //             MiddleName = s.MiddleName,
-        //             LastName = s.LastName
-        //         }).ToListAsync();
-        // }
-
         public async Task<bool> ExistsAsync(Guid id)
         {
             return await _context.Staffs.AnyAsync(s => s.StaffId == id);
@@ -134,6 +95,27 @@ namespace src.Repositories
                     StationName = ss.Station.StationName
                 }).ToListAsync();
             return stations;
+        }
+
+        public async Task<int> GetUnAssignedCountAsync()
+        {
+            return await _context.Staffs.Where(s => s.Assigned == false && s.Status == Status.Available && s.Role == Role.Staff).CountAsync();
+        }
+
+        public Task<Guid> GetStaffStationIdAsync(Guid staffId, Guid stationId)
+        {
+            return _context.StaffStations.Where(ss => ss.StaffId == staffId && ss.StationId == stationId).Select(ss => ss.StaffStationId).FirstOrDefaultAsync();
+        }
+
+        public async Task<IEnumerable<StaffRestDayDto>> GetStaffRestDaysAsync()
+        {
+            return await _context.Staffs.Select(s => new StaffRestDayDto()
+            {
+                Id = s.StaffId,
+                FullName = s.FirstName + " " + s.MiddleName + " " + s.LastName,
+                FirstRestDay = s.FirstRestDay,
+                SecondRestDay = s.SecondRestDay
+            }).ToListAsync();
         }
     }
 }

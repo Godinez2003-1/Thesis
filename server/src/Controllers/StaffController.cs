@@ -55,20 +55,6 @@ namespace src.Controllers
             return StatusCode(204, ApiResponseDto.Success("Deleted successfuly"));
         }
 
-        // [HttpGet("unassign")]
-        // public async Task<IActionResult> GetAllUnassignedAsync()
-        // {
-        //     var results = await _helper.GetAllUnassignedStaffAsync();
-        //     return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
-        // }
-
-        // [HttpGet("assign/{stationId}")]
-        // public async Task<IActionResult> GetAllAssignedAsync(Guid stationId)
-        // {
-        //     var results = await _helper.GetAllByStationIdAsync(stationId);
-        //     return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
-        // }
-
         [HttpPost("assign")]
         public async Task<IActionResult> AssignAsync([FromQuery] Guid staffId, [FromBody] List<Guid> stationIds)
         {
@@ -83,13 +69,25 @@ namespace src.Controllers
             return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
         }
 
-        [HttpPost("assign/assignment")]
-        public async Task<IActionResult> AssignAssignmentAsync([FromQuery] Guid staffId, [FromQuery] Guid assignmentId)
+        [HttpGet("unassign")]
+        public async Task<IActionResult> GetUnAssignCountASync()
         {
-            await _helper.AssignStaffToAssignmentAsync(staffId, assignmentId);
-            return StatusCode(201, ApiResponseDto.Success("Assigned successfuly"));
+            var results = await _helper.GetUnAssignedCountAsync();
+            return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
         }
 
+        [HttpGet("staffstationId")]
+        public async Task<IActionResult> GetStaffByStationIdAsync([FromQuery] Guid stationId, [FromQuery] Guid staffId)
+        {
+            var results = await _helper.GetStaffStationIdAsync(staffId, stationId);
+            return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
+        }
 
+        [HttpGet("restdays")]
+        public async Task<IActionResult> GetStaffRestDaysAsync()
+        {
+            var results = await _helper.GetStaffRestDaysAsync();
+            return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
+        }
     }
 }

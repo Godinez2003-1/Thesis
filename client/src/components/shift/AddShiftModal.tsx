@@ -33,6 +33,8 @@ export function AddShiftModal() {
             shiftName: "",
             timeIn: "",
             timeOut: "",
+            breakStart: "",
+            breakEnd: "",
         },
     })
 
@@ -58,13 +60,18 @@ export function AddShiftModal() {
     const timeFields = [
         {name: "timeIn", label: "Time In"},
         {name: "timeOut", label: "Time Out"},
+        {name: "breakStart", label: "Break Start"},
+        {name: "breakEnd", label: "Break End"},
     ] as const
 
     const onSubmit = async (data: CreateShiftInfer) => {
+        console.log(data)
         await mutateAsync({
             ...data,
             timeIn: `${data.timeIn}:00`,
             timeOut: `${data.timeOut}:00`,
+            breakStart: `${data.breakStart}:00`,
+            breakEnd: `${data.breakEnd}:00`,
         })
     }
 

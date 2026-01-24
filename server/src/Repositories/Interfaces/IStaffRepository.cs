@@ -15,13 +15,11 @@ namespace src.Repositories.Interfaces
         Task AddAsync(Staff entity, List<Guid> stationIds);
         Task UpdateAsync(Guid id, EditStaffDto dto, List<Guid>? stationIds);
         Task DeleteAsync(Guid id);
-        // Task<IEnumerable<Staff>> GetAllUnassignedStaffAsync();
-        // Task AssignStaffToStationAsync(Guid staffId, Guid stationId);
-        // Task<IEnumerable<Staff>> GetAllByStationIdAsync(Guid stationId);
-
         Task<IEnumerable<StationResponseDto>> GetStaffAssignedStationAsync(Guid staffId);
         Task AddStaffToStationAsync(Guid staffId, List<Guid> stationIds);
         Task<bool> ExistsAsync(Guid id);
-        Task AssignStaffToAssignmentAsync(Guid staffId, Guid assignmentId);
+        Task<int> GetUnAssignedCountAsync();
+        Task<Guid> GetStaffStationIdAsync(Guid staffId, Guid stationId);
+        Task<IEnumerable<StaffRestDayDto>> GetStaffRestDaysAsync();
     }
 }

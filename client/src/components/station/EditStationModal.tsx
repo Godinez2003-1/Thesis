@@ -137,6 +137,7 @@ export default function EditStationModal({
                                 <FormLabel>Position</FormLabel>
                                 <Input
                                     value={positionInput}
+                                    placeholder="Enter position"
                                     onChange={(e) =>
                                         setPositionInput(e.target.value)
                                     }
@@ -147,6 +148,7 @@ export default function EditStationModal({
                                 <FormLabel>Side Duty</FormLabel>
                                 <Input
                                     value={sideDutyInput}
+                                    placeholder="Enter side duty"
                                     onChange={(e) =>
                                         setSideDutyInput(e.target.value)
                                     }
@@ -188,6 +190,7 @@ export default function EditStationModal({
                                                 type="button"
                                                 size="icon"
                                                 variant="ghost"
+                                                className="ml-auto"
                                                 onClick={() => remove(index)}>
                                                 <X />
                                             </Button>

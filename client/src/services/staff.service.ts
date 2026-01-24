@@ -172,3 +172,55 @@ export async function fetchStaffAssignedToStationAsync(
         throw error
     }
 }
+
+export async function getUnassignedStaffCountAsync(): Promise<
+    ApiResponse<number>
+> {
+    try {
+        const {
+            data: {success, message, data},
+        } = await axios.get(`${baseUrl}/staff/unassign`)
+        return {success, message, data}
+    } catch (error) {
+        console.log(error)
+        throw error
+    }
+}
+
+export async function getStaffStationIdAsync(
+    staffId: string,
+    stationId: string
+): Promise<ApiResponse<string>> {
+    try {
+        const {
+            data: {success, message, data},
+        } = await axios.get(
+            `${baseUrl}/staff/staffstationId?stationId=${stationId}&staffId=${staffId}`
+        )
+        console.log(data)
+        return {success, message, data}
+    } catch (error) {
+        console.log(error)
+        throw error
+    }
+}
+
+type RestDayProps = {
+    staffId: string
+    fullName: string
+    firstRestDay: string
+    secondRestDay: string
+}
+export async function fetchStaffRestDays(): Promise<
+    ApiResponse<RestDayProps[]>
+> {
+    try {
+        const {
+            data: {success, message, data},
+        } = await axios.get(`${baseUrl}/staff/restdays`)
+        return {success, message, data}
+    } catch (error) {
+        console.log(error)
+        throw error
+    }
+}

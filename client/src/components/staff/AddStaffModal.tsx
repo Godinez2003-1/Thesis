@@ -115,7 +115,9 @@ export function AddStaffModal() {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button>Add Staff</Button>
+                <Button className="bg-accent text-background hover:bg-accent/70">
+                    Add Staff
+                </Button>
             </DialogTrigger>
 
             <DialogContent className="max-w-2xl">

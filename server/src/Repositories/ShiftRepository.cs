@@ -49,5 +49,10 @@ namespace src.Repositories
             _context.Shifts.Remove(shift);
             await _context.SaveChangesAsync();
         }
+
+        public async Task<IEnumerable<Shift>> GetShiftsAsync()
+        {
+            return await _context.Shifts.ToListAsync();
+        }
     }
 }

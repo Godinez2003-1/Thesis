@@ -27,6 +27,13 @@ namespace src.Controllers
             return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
         }
 
+        [HttpGet("all")]
+        public async Task<IActionResult> GetAllAsync()
+        {
+            var results = await _helper.GetAllAsync();
+            return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
+        }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {

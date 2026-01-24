@@ -19,7 +19,11 @@ namespace src.Helpers.Interfaces
         // Task<IEnumerable<StaffNameDto>> GetAllUnassignedStaffAsync();
         // Task AssignStaffToStationAsync(Guid staffId, Guid stationId);
         // Task<IEnumerable<StaffNameDto>> GetAllByStationIdAsync(Guid stationId);
-        Task AssignStaffToAssignmentAsync(Guid staffId, Guid assignmentId);
+        // Task AssignStaffToAssignmentAsync(Guid staffId, Guid assignmentId);
         Task<IEnumerable<StationResponseDto>> GetStaffAssignedStationAsync(Guid staffId);
+        Task<int> GetUnAssignedCountAsync();
+        Task<Guid> GetStaffStationIdAsync(Guid staffId, Guid stationId);
+        Task<IEnumerable<StaffRestDayDto>> GetStaffRestDaysAsync();
+
     }
 }

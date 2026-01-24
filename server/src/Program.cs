@@ -1,3 +1,5 @@
+using Hangfire;
+using src.HangfireJobs;
 using src.Utilities;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -5,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
     // Add services to the container.
     builder.Services.AddCorsPolicy(builder.Configuration)
         .AddSqlServerConnection(builder.Configuration)
+        .AddHangfireService(builder.Configuration)
         .AddMappingProfile()
         .AddHelpers()
         .AddRepositories();
@@ -24,6 +27,14 @@ var app = builder.Build();
     app.UseExceptionMiddleware();
     app.UseHttpsRedirection();
     app.UseAuthorization();
+    app.UseHangfireDashboard("/hangfire");
+    RecurringJob.AddOrUpdate<RestDayJob>(
+        recurringJobId: "restDayJob", job => job.Execute(), Cron.Monthly()
+    );
+    RecurringJob.AddOrUpdate<ScheduleJob>(
+        recurringJobId: "scheduleJob", job => job.Execute(), Cron.Weekly()
+    );
+
     app.MapControllers();
     app.Run();
 }

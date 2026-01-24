@@ -88,36 +88,6 @@ namespace src.Helpers
             await _staffRepository.DeleteAsync(id);
         }
 
-        // public async Task<IEnumerable<StaffNameDto>> GetAllUnassignedStaffAsync()
-        // {
-        //     var staffs = await _staffRepository.GetAllUnassignedStaffAsync();
-        //     return _mapper.Map<IEnumerable<StaffNameDto>>(staffs);
-        // }
-
-        // public async Task AssignStaffToStationAsync(Guid staffId, Guid stationId)
-        // {
-        //     if (!await _staffRepository.ExistsAsync(staffId)) throw new KeyNotFoundException("Staff not found");
-        //     if (!await _stationRepository.ExistsAsync(stationId)) throw new KeyNotFoundException("Station not found");
-
-        //     await _staffRepository.AssignStaffToStationAsync(staffId, stationId);
-        // }
-
-        // public async Task<IEnumerable<StaffNameDto>> GetAllByStationIdAsync(Guid stationId)
-        // {
-        //     if (!await _stationRepository.ExistsAsync(stationId)) throw new KeyNotFoundException("Station not found");
-
-        //     var stafffs = await _staffRepository.GetAllByStationIdAsync(stationId);
-        //     return _mapper.Map<IEnumerable<StaffNameDto>>(stafffs);
-        // }
-
-        public async Task AssignStaffToAssignmentAsync(Guid staffId, Guid assignmentId)
-        {
-            if (!await _staffRepository.ExistsAsync(staffId)) throw new KeyNotFoundException("Staff not found");
-            if (!await _assignmentRepository.ExistsAsync(assignmentId)) throw new KeyNotFoundException("Assignment not found");
-
-            await _staffRepository.AssignStaffToAssignmentAsync(staffId, assignmentId);
-        }
-
         public async Task AddStaffToStationAsync(Guid staffId, List<Guid> stationIds)
         {
             if (!await _staffRepository.ExistsAsync(staffId)) throw new KeyNotFoundException("Staff not found");
@@ -128,6 +98,21 @@ namespace src.Helpers
         {
             if (!await _staffRepository.ExistsAsync(staffId)) throw new KeyNotFoundException("Staff not found");
             return await _staffRepository.GetStaffAssignedStationAsync(staffId);
+        }
+
+        public async Task<int> GetUnAssignedCountAsync()
+        {
+            return await _staffRepository.GetUnAssignedCountAsync();
+        }
+
+        public Task<Guid> GetStaffStationIdAsync(Guid staffId, Guid stationId)
+        {
+            return _staffRepository.GetStaffStationIdAsync(staffId, stationId);
+        }
+
+        public async Task<IEnumerable<StaffRestDayDto>> GetStaffRestDaysAsync()
+        {
+            return await _staffRepository.GetStaffRestDaysAsync();
         }
     }
 }

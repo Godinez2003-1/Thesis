@@ -16,15 +16,6 @@ import {useQuery} from "@tanstack/react-query"
 import {fetchAllStationAsync} from "@/services/station.service"
 import type {StationProps} from "@/types/station.type"
 
-const STATIONS = [
-    {id: 1, value: "station-1", label: "Station Alpha"},
-    {id: 2, value: "station-2", label: "Station Bravo"},
-    {id: 3, value: "station-3", label: "Station Charlie"},
-    {id: 4, value: "station-4", label: "Station Alpha1"},
-    {id: 5, value: "station-5", label: "Station Bravo1"},
-    {id: 6, value: "station-6", label: "Station Charlie1"},
-]
-
 export default function MultiSelect() {
     const [selected, setSelected] = React.useState<string[]>([])
 
@@ -57,7 +48,7 @@ export default function MultiSelect() {
                     </Button>
                 </PopoverTrigger>
 
-                <PopoverContent className="w-full p-0 ">
+                <PopoverContent className="w-full p-0">
                     <Command>
                         <CommandInput placeholder="Search station..." />
                         <CommandEmpty>No station found.</CommandEmpty>
@@ -70,16 +61,7 @@ export default function MultiSelect() {
                                         onSelect={() =>
                                             toggle(station.stationId)
                                         }>
-                                        <Check
-                                            className={cn(
-                                                "mr-2 h-4 w-4",
-                                                selected.includes(
-                                                    station.stationId
-                                                )
-                                                    ? "opacity-100"
-                                                    : "opacity-0"
-                                            )}
-                                        />
+                                        {/* <Check className="text-red-700" /> */}
                                         {station.stationName}
                                     </CommandItem>
                                 ))}

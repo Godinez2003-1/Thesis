@@ -10,6 +10,7 @@ namespace src.Repositories.Interfaces
     public interface IShiftRepository
     {
         Task<(IEnumerable<Shift> shifts, int count)> GetPaginatedShiftsAsync(int page, int pageSize);
+        Task<IEnumerable<Shift>> GetShiftsAsync();
         Task<Shift> GetByIdAsync(Guid id);
         Task AddAsync(Shift entity);
         Task UpdateAsync(Guid id, EditShiftDto dto);

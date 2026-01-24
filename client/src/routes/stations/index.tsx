@@ -21,7 +21,6 @@ import {toast} from "sonner"
 import StationDetailsModal from "@/components/station/StationDetailsModal"
 import StationTable from "@/components/station/StationTable"
 import {fetchAllAssignmentByStationId} from "@/services/assignment.service"
-import {set} from "zod"
 
 export const Route = createFileRoute("/stations/")({
     component: RouteComponent,

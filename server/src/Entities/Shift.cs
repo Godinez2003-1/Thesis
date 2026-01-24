@@ -17,6 +17,12 @@ namespace src.Entities
         [Column(TypeName = "time")]
         public TimeOnly TimeOut { get; set; }
 
+        [Column(TypeName = "time")]
+        public TimeOnly BreakStart { get; set; }
+
+        [Column(TypeName = "time")]
+        public TimeOnly BreakEnd { get; set; }
+
         public DateTime CreatedAt { get; set; } = DateTime.Now;
     }
 }

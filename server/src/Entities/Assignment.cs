@@ -15,6 +15,5 @@ namespace src.Entities
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public Guid StationId { get; set; }
         public Station Station { get; set; } = default!;
-        public List<Staff> Staffs { get; set; } = new List<Staff>();
     }
 }

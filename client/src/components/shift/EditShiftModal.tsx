@@ -42,6 +42,8 @@ export function EditShiftModal({shiftId, open, onOpenChange}: EditShiftProps) {
             shiftName: "",
             timeIn: "",
             timeOut: "",
+            breakStart: "",
+            breakEnd: "",
         },
     })
 
@@ -67,6 +69,8 @@ export function EditShiftModal({shiftId, open, onOpenChange}: EditShiftProps) {
     const timeFields = [
         {name: "timeIn", label: "Time In"},
         {name: "timeOut", label: "Time Out"},
+        {name: "breakStart", label: "Break Start"},
+        {name: "breakEnd", label: "Break End"},
     ]
 
     const onSubmit = async (data: EditShiftInfer) => {
@@ -84,6 +88,8 @@ export function EditShiftModal({shiftId, open, onOpenChange}: EditShiftProps) {
                 shiftName: response.data.shiftName,
                 timeIn: response.data.timeIn.slice(0, 5),
                 timeOut: response.data.timeOut.slice(0, 5),
+                breakStart: response.data.breakStart.slice(0, 5),
+                breakEnd: response.data.breakEnd.slice(0, 5),
             })
         }
     }, [response, form])

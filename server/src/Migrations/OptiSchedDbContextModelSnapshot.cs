@@ -52,11 +52,82 @@ namespace src.Migrations
                     b.ToTable("Assignments");
                 });
 
+            modelBuilder.Entity("src.Entities.Schedule", b =>
+                {
+                    b.Property<Guid>("ScheduleId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ScheduleId");
+
+                    b.ToTable("Schedules");
+                });
+
+            modelBuilder.Entity("src.Entities.ScheduleDetail", b =>
+                {
+                    b.Property<Guid>("ScheduleDetailId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<TimeSpan>("BreakEnd")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan>("BreakStart")
+                        .HasColumnType("time");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Position")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("ScheduleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ShiftName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SideDuty")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("StaffId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("StationName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<TimeSpan>("TimeIn")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan>("TimeOut")
+                        .HasColumnType("time");
+
+                    b.HasKey("ScheduleDetailId");
+
+                    b.HasIndex("ScheduleId");
+
+                    b.ToTable("ScheduleDetails");
+                });
+
             modelBuilder.Entity("src.Entities.Shift", b =>
                 {
                     b.Property<Guid>("ShiftId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<TimeSpan>("BreakEnd")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan>("BreakStart")
+                        .HasColumnType("time");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -82,8 +153,8 @@ namespace src.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid?>("AssignmentId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<bool>("Assigned")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -97,6 +168,9 @@ namespace src.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("FirstRestDay")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -115,6 +189,9 @@ namespace src.Migrations
                     b.Property<int>("Role")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("SecondRestDay")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -125,8 +202,6 @@ namespace src.Migrations
 
                     b.HasKey("StaffId");
 
-                    b.HasIndex("AssignmentId");
-
                     b.HasIndex("Email")
                         .IsUnique();
 
@@ -135,13 +210,19 @@ namespace src.Migrations
 
             modelBuilder.Entity("src.Entities.StaffStation", b =>
                 {
+                    b.Property<Guid>("StaffStationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("StaffId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("StationId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("StaffId", "StationId");
+                    b.HasKey("StaffStationId");
+
+                    b.HasIndex("StaffId");
 
                     b.HasIndex("StationId");
 
@@ -169,6 +250,21 @@ namespace src.Migrations
                     b.ToTable("Stations");
                 });
 
+            modelBuilder.Entity("src.Entities.Test", b =>
+                {
+                    b.Property<Guid>("TestId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("TestId");
+
+                    b.ToTable("Tests");
+                });
+
             modelBuilder.Entity("src.Entities.Assignment", b =>
                 {
                     b.HasOne("src.Entities.Station", "Station")
@@ -180,13 +276,15 @@ namespace src.Migrations
                     b.Navigation("Station");
                 });
 
-            modelBuilder.Entity("src.Entities.Staff", b =>
+            modelBuilder.Entity("src.Entities.ScheduleDetail", b =>
                 {
-                    b.HasOne("src.Entities.Assignment", "Assignment")
-                        .WithMany("Staffs")
-                        .HasForeignKey("AssignmentId");
+                    b.HasOne("src.Entities.Schedule", "Schedule")
+                        .WithMany("ScheduleDetails")
+                        .HasForeignKey("ScheduleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Navigation("Assignment");
+                    b.Navigation("Schedule");
                 });
 
             modelBuilder.Entity("src.Entities.StaffStation", b =>
@@ -208,9 +306,9 @@ namespace src.Migrations
                     b.Navigation("Station");
                 });
 
-            modelBuilder.Entity("src.Entities.Assignment", b =>
+            modelBuilder.Entity("src.Entities.Schedule", b =>
                 {
-                    b.Navigation("Staffs");
+                    b.Navigation("ScheduleDetails");
                 });
 
             modelBuilder.Entity("src.Entities.Station", b =>

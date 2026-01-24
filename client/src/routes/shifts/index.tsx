@@ -35,6 +35,8 @@ function RouteComponent() {
         "Shift Name",
         "Time In",
         "Time Out",
+        "Break Start",
+        "Break End",
         "Created At",
         "Action",
     ]

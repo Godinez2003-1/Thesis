@@ -19,6 +19,9 @@ namespace src.Data
         public DbSet<Station> Stations { get; set; }
         public DbSet<Assignment> Assignments { get; set; }
         public DbSet<StaffStation> StaffStations { get; set; }
+        public DbSet<ScheduleDetail> ScheduleDetails { get; set; }
+        public DbSet<Schedule> Schedules { get; set; }
+        public DbSet<Test> Tests { get; set; }
 
         override protected void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -32,17 +35,40 @@ namespace src.Data
             modelBuilder.Entity<Shift>(entity =>
             {
                 entity.Property(e => e.TimeIn)
-                      .HasConversion(converter)
-                      .HasColumnType("time");
+                    .HasConversion(converter)
+                    .HasColumnType("time");
                 entity.Property(e => e.TimeOut)
-                      .HasConversion(converter)
-                      .HasColumnType("time");
+                    .HasConversion(converter)
+                    .HasColumnType("time");
+                entity.Property(e => e.BreakStart)
+                    .HasConversion(converter)
+                    .HasColumnType("time");
+                entity.Property(e => e.BreakEnd)
+                    .HasConversion(converter)
+                    .HasColumnType("time");
             });
+            // Schedule → ScheduleDetails
+            modelBuilder.Entity<Schedule>()
+                .HasMany(s => s.ScheduleDetails)
+                .WithOne(sd => sd.Schedule)
+                .HasForeignKey(sd => sd.ScheduleId)
+                .OnDelete(DeleteBehavior.Cascade); // only this cascade
 
-            modelBuilder.Entity<StaffStation>()
-              .HasKey(ss => new { ss.StaffId, ss.StationId });
-
-
+            modelBuilder.Entity<ScheduleDetail>(entity =>
+            {
+                entity.Property(e => e.TimeIn)
+                    .HasConversion(converter)
+                    .HasColumnType("time");
+                entity.Property(e => e.TimeOut)
+                    .HasConversion(converter)
+                    .HasColumnType("time");
+                entity.Property(e => e.BreakStart)
+                    .HasConversion(converter)
+                    .HasColumnType("time");
+                entity.Property(e => e.BreakEnd)
+                    .HasConversion(converter)
+                    .HasColumnType("time");
+            });
         }
     }
 }

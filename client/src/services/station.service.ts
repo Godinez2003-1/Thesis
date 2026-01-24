@@ -92,7 +92,6 @@ export async function deleteStationByIdAsync(
 export async function fetchAllStationAssignAsync(
     stationId: string
 ): Promise<ApiResponseWithCount<StationAssignmentProps[]>> {
-    console.log(stationId)
     try {
         const {
             data: {success, message, data},

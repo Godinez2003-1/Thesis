@@ -59,6 +59,12 @@ export default function ShiftTable({
                                 <TableCell>
                                     {formatTime24to12(value.timeOut)}
                                 </TableCell>
+                                <TableCell>
+                                    {formatTime24to12(value.breakStart)}
+                                </TableCell>
+                                <TableCell>
+                                    {formatTime24to12(value.breakEnd)}
+                                </TableCell>
 
                                 <TableCell>
                                     {new Date(

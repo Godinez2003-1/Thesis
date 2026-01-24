@@ -82,15 +82,19 @@ function RouteComponent() {
     return (
         <div className="w-screen flex flex-col px-10 py-4">
             <div className="flex flex-row justify-between my-5">
-                <h1 className="text-2xl font-bold mb-5 text-center">
-                    Staff Information Management
-                </h1>
+                <div>
+                    <h1 className="text-2xl font-semibold">Staff Management</h1>
+                    <p className="text-sm text-muted-foreground">
+                        Manage staff records and roles
+                    </p>
+                </div>
 
-                <div className="flex mb-4 gap-2">
+                <div className="flex items-center gap-2">
                     <Input
                         type="email"
                         placeholder="Search email"
                         onChange={handleSearch}
+                        className="w-64"
                     />
                     <AddStaffModal />
                 </div>

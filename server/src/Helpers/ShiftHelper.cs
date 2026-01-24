@@ -50,5 +50,11 @@ namespace src.Helpers
 
         public async Task UpdateAsync(Guid id, EditShiftDto dto) => await _repository.UpdateAsync(id, dto);
         public async Task DeleteAsync(Guid id) => await _repository.DeleteAsync(id);
+
+        public async Task<IEnumerable<ShiftResponseDto>> GetAllAsync()
+        {
+            var shifts = await _repository.GetShiftsAsync();
+            return _mapper.Map<IEnumerable<ShiftResponseDto>>(shifts);
+        }
     }
 }
