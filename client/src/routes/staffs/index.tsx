@@ -37,7 +37,7 @@ function RouteComponent() {
         "Email",
         "Status",
         "Role",
-        "Action",
+        "Actions",
     ]
     const groupSize = 5
     const currentGroup = Math.floor((page - 1) / groupSize)
@@ -80,8 +80,8 @@ function RouteComponent() {
     if (isPending) return <p>Loading...</p>
 
     return (
-        <div className="w-screen flex flex-col px-10 py-4">
-            <div className="flex flex-row justify-between my-5">
+        <div className="w-screen flex flex-col px-10 py-2">
+            <div className="flex flex-row justify-between my-4">
                 <div>
                     <h1 className="text-2xl font-semibold">Staff Management</h1>
                     <p className="text-sm text-muted-foreground">
@@ -115,31 +115,44 @@ function RouteComponent() {
                         <PaginationPrevious
                             href="#"
                             aria-disabled={page <= groupSize}
+                            className="hover:bg-accent hover:text-background"
                             onClick={onPrevious}
                         />
                     </PaginationItem>
 
                     {/* Page Numbers (1–5, 6–10, ...) */}
-                    <PaginationItem>
-                        {Array.from(
-                            {length: endPage - startPage + 1},
-                            (_, i) => startPage + i
-                        ).map((pageNumber) => (
-                            <PaginationLink
-                                key={pageNumber}
-                                href="#"
-                                isActive={page === pageNumber}
-                                onClick={(e) => onClick(e, pageNumber)}>
-                                {pageNumber}
-                            </PaginationLink>
-                        ))}
-                    </PaginationItem>
+                    {Array.from(
+                        {length: endPage - startPage + 1},
+                        (_, i) => startPage + i
+                    ).map((pageNumber) => {
+                        const isActive = page === pageNumber
+
+                        return (
+                            <PaginationItem key={pageNumber}>
+                                <PaginationLink
+                                    href="#"
+                                    isActive={isActive}
+                                    className={`
+                    transition-colors
+                    ${
+                        isActive
+                            ? "bg-accent text-background hover:bg-accent/80 hover:text-background"
+                            : "hover:bg-accent hover:text-background"
+                    }
+                `}
+                                    onClick={(e) => onClick(e, pageNumber)}>
+                                    {pageNumber}
+                                </PaginationLink>
+                            </PaginationItem>
+                        )
+                    })}
 
                     {/* » Jump forward by 5 */}
                     <PaginationItem>
                         <PaginationNext
                             href="#"
                             aria-disabled={startPage + groupSize > totalPages}
+                            className="hover:bg-accent hover:text-background"
                             onClick={onNext}
                         />
                     </PaginationItem>

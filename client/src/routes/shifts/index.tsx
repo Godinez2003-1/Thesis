@@ -86,19 +86,21 @@ function RouteComponent() {
 
     return (
         <div className="w-screen flex flex-col px-10 py-4">
-            <div className="flex flex-row justify-between my-5">
-                <h1 className="text-2xl font-bold mb-5 text-center">
-                    Shift Management
-                </h1>
+            <div className="flex flex-row justify-between my-4">
+                <div>
+                    <h1 className="text-2xl font-semibold">Shift Management</h1>
+                    <p className="text-sm text-muted-foreground">
+                        Manage shift records and breaks
+                    </p>
+                </div>
 
-                {/* Toolbar */}
-                <div className="flex mb-4 gap-2">
+                <div className="flex items-center gap-2">
                     <Input
-                        type="text"
-                        placeholder="Search shift name"
+                        type="email"
+                        placeholder="Search email"
                         onChange={handleSearch}
+                        className="w-64"
                     />
-
                     <AddShiftModal />
                 </div>
             </div>
@@ -111,6 +113,7 @@ function RouteComponent() {
                 Showing {search.length} of {totalCount} results
             </p>
 
+            {/* Pagination */}
             {/* Pagination */}
             <Pagination className="mt-auto">
                 <PaginationContent>
@@ -131,7 +134,12 @@ function RouteComponent() {
                                 key={pageNumber}
                                 href="#"
                                 isActive={page === pageNumber}
-                                onClick={(e) => onClick(e, pageNumber)}>
+                                onClick={(e) => onClick(e, pageNumber)}
+                                className={`${
+                                    page === pageNumber
+                                        ? "bg-accent text-background font-semibold"
+                                        : ""
+                                }`}>
                                 {pageNumber}
                             </PaginationLink>
                         ))}

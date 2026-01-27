@@ -23,31 +23,40 @@ export default function StationTable({
 
     return (
         <>
-            <Table>
-                <TableHeader>
+            <Table className="border-collapse w-full">
+                <TableHeader className="bg-accent text-background">
                     <TableRow>
                         {headers.map((header) => (
-                            <TableHead key={header}>{header}</TableHead>
+                            <TableHead
+                                key={header}
+                                className="py-2 px-3 text-left font-medium border-b border-accent/40">
+                                {header}
+                            </TableHead>
                         ))}
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {values &&
-                        values.map((value, index) => {
-                            return (
-                                <TableRow key={index}>
-                                    <TableCell>{value.position}</TableCell>
-                                    <TableCell>{value.sideDuty}</TableCell>
-                                    <TableCell>
-                                        {new Date(
-                                            value.createdAt
-                                        ).toLocaleDateString()}
-                                    </TableCell>
-                                </TableRow>
-                            )
-                        })}
+                        values.map((value, index) => (
+                            <TableRow
+                                key={index}
+                                className="hover:bg-accent/60 hover:text-background transition-colors">
+                                <TableCell className="py-2 px-3">
+                                    {value.position}
+                                </TableCell>
+                                <TableCell className="py-2 px-3">
+                                    {value.sideDuty}
+                                </TableCell>
+                                <TableCell className="py-2 px-3">
+                                    {new Date(
+                                        value.createdAt
+                                    ).toLocaleDateString()}
+                                </TableCell>
+                            </TableRow>
+                        ))}
                 </TableBody>
             </Table>
+
             {viewStationId && (
                 <StationDetailsModal
                     stationId={viewStationId}

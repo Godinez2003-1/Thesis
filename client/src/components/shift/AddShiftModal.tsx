@@ -65,7 +65,6 @@ export function AddShiftModal() {
     ] as const
 
     const onSubmit = async (data: CreateShiftInfer) => {
-        console.log(data)
         await mutateAsync({
             ...data,
             timeIn: `${data.timeIn}:00`,
@@ -78,23 +77,36 @@ export function AddShiftModal() {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button>Add Shift</Button>
+                <Button className="bg-accent text-white hover:bg-accent/80">
+                    Add Shift
+                </Button>
             </DialogTrigger>
 
-            <DialogContent className="max-w-lg">
-                <DialogHeader>
-                    <DialogTitle>Create New Shift</DialogTitle>
-                </DialogHeader>
+            <DialogContent className="sm:max-w-lg rounded-md p-0 overflow-hidden">
+                {/* Header */}
+                <div className="bg-accent p-4 text-white text-center rounded-md">
+                    <DialogHeader>
+                        <DialogTitle className="text-xl font-bold">
+                            Create New Shift
+                        </DialogTitle>
+                        <p className="text-sm text-white/80 mt-1">
+                            Fill in the shift details below. Set times
+                            carefully.
+                        </p>
+                    </DialogHeader>
+                </div>
 
+                {/* Form */}
                 <Form {...form}>
                     <form
                         onSubmit={form.handleSubmit(onSubmit)}
-                        className="space-y-4">
+                        className="space-y-3 p-4 bg-gray-50 dark:bg-gray-800">
+                        {/* Shift Name */}
                         <FormField
                             control={form.control}
                             name="shiftName"
                             render={({field}) => (
-                                <FormItem>
+                                <FormItem className="bg-white dark:bg-gray-900 p-3 rounded-md shadow-sm border border-gray-200 dark:border-gray-700">
                                     <FormLabel>Shift Name</FormLabel>
                                     <FormControl>
                                         <Input
@@ -107,13 +119,14 @@ export function AddShiftModal() {
                             )}
                         />
 
+                        {/* Time Fields */}
                         {timeFields.map((field) => (
                             <FormField
                                 key={field.name}
                                 control={form.control}
                                 name={field.name}
                                 render={({field: f}) => (
-                                    <FormItem>
+                                    <FormItem className="bg-white dark:bg-gray-900 p-3 rounded-md shadow-sm border border-gray-200 dark:border-gray-700">
                                         <FormLabel>{field.label}</FormLabel>
                                         <FormControl>
                                             <Input type="time" {...f} />
@@ -124,14 +137,20 @@ export function AddShiftModal() {
                             />
                         ))}
 
-                        <div className="flex justify-end gap-2">
+                        {/* Buttons */}
+                        <div className="flex justify-end gap-2 mt-2">
                             <Button
                                 type="button"
-                                variant="ghost"
+                                variant="outline"
+                                className="border-accent text-accent hover:bg-accent/10 px-3 py-1"
                                 onClick={() => setOpen(false)}>
                                 Cancel
                             </Button>
-                            <Button type="submit">Save Shift</Button>
+                            <Button
+                                type="submit"
+                                className="bg-accent text-white hover:bg-accent/80 px-3 py-1">
+                                Save Shift
+                            </Button>
                         </div>
                     </form>
                 </Form>

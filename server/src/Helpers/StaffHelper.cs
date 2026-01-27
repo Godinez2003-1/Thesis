@@ -16,13 +16,9 @@ namespace src.Helpers
     public class StaffHelper : BaseHelper, IStaffHelper
     {
         readonly IStaffRepository _staffRepository;
-        readonly IStationRepository _stationRepository;
-        readonly IAssignmentRepository _assignmentRepository;
-        public StaffHelper(IMapper mapper, IStaffRepository staffRepository, IStationRepository stationRepository, IAssignmentRepository assignmentRepository) : base(mapper)
+        public StaffHelper(IMapper mapper, IStaffRepository staffRepository) : base(mapper)
         {
             _staffRepository = staffRepository;
-            _stationRepository = stationRepository;
-            _assignmentRepository = assignmentRepository;
         }
 
         public async Task<PagedResultDto<StaffResponseDto>> GetAllAsync(int page, int pageSize)

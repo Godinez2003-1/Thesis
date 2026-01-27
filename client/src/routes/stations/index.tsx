@@ -1,6 +1,13 @@
 import {useEffect, useState} from "react"
 import {createFileRoute} from "@tanstack/react-router"
-import {Pencil, Info, EllipsisVertical, Trash} from "lucide-react"
+import {
+    Pencil,
+    Info,
+    EllipsisVertical,
+    Trash,
+    Users,
+    Workflow,
+} from "lucide-react"
 import {Button} from "@/components/ui/button"
 import {Tabs, TabsList, TabsTrigger} from "@/components/ui/tabs"
 import {
@@ -21,6 +28,8 @@ import {toast} from "sonner"
 import StationDetailsModal from "@/components/station/StationDetailsModal"
 import StationTable from "@/components/station/StationTable"
 import {fetchAllAssignmentByStationId} from "@/services/assignment.service"
+import {Badge} from "@/components/ui/badge"
+import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
 
 export const Route = createFileRoute("/stations/")({
     component: RouteComponent,
@@ -35,12 +44,14 @@ function RouteComponent() {
     const {data: stationAssignments} = useQuery({
         queryKey: ["stationAssignments", activeStation],
         queryFn: () => fetchAllAssignmentByStationId(activeStation!),
+        enabled: !!activeStation,
     })
-    const headers: string[] = ["Position", "Side Duty", "CreatedAt"]
+
+    const headers = ["Position", "Side Duty", "Created At"]
 
     const {data: response} = useQuery({
         queryKey: ["stations"],
-        queryFn: () => fetchAllStationAsync(),
+        queryFn: fetchAllStationAsync,
     })
 
     const {mutateAsync} = useMutation({
@@ -48,149 +59,200 @@ function RouteComponent() {
         mutationFn: deleteStationByIdAsync,
         onSuccess: async () => {
             await queryClient.invalidateQueries({queryKey: ["stations"]})
-            const updatedStations = queryClient.getQueryData<
-                {stationId: string}[]
-            >(["stations"])
-
-            if (updatedStations && updatedStations.length > 0) {
-                setActiveStation(updatedStations[0].stationId)
-            } else {
-                setActiveStation("")
-            }
-
-            queryClient.invalidateQueries({
-                queryKey: [
-                    "stationAssignments",
-                    updatedStations?.[0]?.stationId,
-                ],
-            })
-
-            toast.success("Deleted successfully", {
-                description: "The station has been deleted.",
-                id: "delete-station-toast",
-            })
+            const stations = queryClient.getQueryData<any[]>(["stations"])
+            setActiveStation(stations?.[0]?.stationId)
+            toast.success("Station deleted")
         },
     })
 
     const onDeleteStation = async (id: string) => {
-        const response = await showDeleteConfirmation()
-        if (!response.isConfirmed) return
-
-        await mutateAsync(id)
+        const res = await showDeleteConfirmation()
+        if (res.isConfirmed) await mutateAsync(id)
     }
 
     useEffect(() => {
         if (response?.data?.length && !activeStation) {
             setActiveStation(response.data[0].stationId)
         }
-    }, [response?.data, activeStation])
+    }, [response, activeStation])
 
     return (
         <>
-            <div className="p-6 space-y-6 w-screen">
-                <div className="flex justify-between items-center">
-                    <h1 className="text-2xl font-bold">Station Management</h1>
+            <div className="flex-1 min-w-0 p-4 space-y-4">
+                {/* Header */}
+                <div>
+                    <h1 className="text-2xl font-semibold">
+                        Station Management
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Manage stations and assignments
+                    </p>
                 </div>
 
-                <Tabs
-                    className="rounded-md flex-row w-[80vw]"
-                    value={activeStation}
-                    onValueChange={(value) => {
-                        setActiveStation(value)
-                    }}>
-                    <AddStationModal />
-                    <div className="overflow-x-auto">
-                        <TabsList className="flex gap-2 ">
-                            {response?.data &&
-                                response?.data.map((s) => (
-                                    <TabsTrigger
-                                        key={s.stationId}
-                                        value={s.stationId}
-                                        className="shrink-0 bg-foreground text-white data-[state=active]:bg-white data-[state=active]:text-foreground flex items-center justify-between py-4 px-2 w-[50%]">
-                                        <span>{s.stationName}</span>
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button
-                                                    size="icon"
-                                                    variant="ghost">
-                                                    <EllipsisVertical
-                                                        size={14}
-                                                    />
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent>
-                                                <DropdownMenuItem
-                                                    onClick={() => {
-                                                        setViewStation(
-                                                            s.stationId
-                                                        )
-                                                    }}>
-                                                    <Info
-                                                        size={16}
-                                                        className="mr-1"
-                                                    />
-                                                    View
-                                                </DropdownMenuItem>
+                {/* Stations Tabs */}
+                <Card className="border-accent/20 gap-0 pt-3 pb-4 rounded-md shadow-sm">
+                    <CardHeader className="pb-2">
+                        <div className="flex justify-between items-center">
+                            <CardTitle className="flex items-center gap-2 text-md">
+                                <Workflow className="h-4 w-4 text-accent" />
+                                Stations
+                            </CardTitle>
+                            <AddStationModal />
+                        </div>
+                    </CardHeader>
 
-                                                <DropdownMenuItem
-                                                    onClick={() =>
-                                                        setEditStation(
-                                                            s.stationId
-                                                        )
-                                                    }>
-                                                    <Pencil
-                                                        size={16}
-                                                        className="mr-1"
-                                                    />
-                                                    Edit
-                                                </DropdownMenuItem>
-                                                <DropdownMenuItem
-                                                    onClick={() =>
-                                                        onDeleteStation(
-                                                            s.stationId
-                                                        )
-                                                    }>
-                                                    <Trash
-                                                        size={16}
-                                                        className="mr-1"
-                                                    />
-                                                    Delete
-                                                </DropdownMenuItem>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    </TabsTrigger>
-                                ))}
-                        </TabsList>
+                    <CardContent className="pt-0">
+                        <Tabs
+                            value={activeStation}
+                            onValueChange={setActiveStation}>
+                            {/* ⬇️ SCROLL CONTAINER */}
+                            <div className="overflow-x-auto overflow-y-hidden">
+                                <TabsList
+                                    className="
+                                        flex flex-nowrap gap-2
+                                        bg-transparent p-0 h-auto
+                                        whitespace-nowrap
+                                    ">
+                                    {response?.data?.map((s) => (
+                                        <TabsTrigger
+                                            key={s.stationId}
+                                            value={s.stationId}
+                                            className="
+                                                shrink-0
+                                                min-w-40
+                                                flex items-center justify-between
+                                                px-3 py-2 rounded-md
+                                                border border-accent/20
+                                                bg-accent text-background
+                                                data-[state=active]:bg-background
+                                                data-[state=active]:text-accent
+                                                data-[state=active]:shadow
+                                                hover:bg-accent/90
+                                                transition
+                                            ">
+                                            <span className="truncate text-sm font-medium">
+                                                {s.stationName}
+                                            </span>
+
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        className="h-6 w-6">
+                                                        <EllipsisVertical
+                                                            size={14}
+                                                        />
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent align="end">
+                                                    <DropdownMenuItem
+                                                        onClick={() =>
+                                                            setViewStation(
+                                                                s.stationId
+                                                            )
+                                                        }>
+                                                        <Info
+                                                            size={14}
+                                                            className="mr-2"
+                                                        />
+                                                        View
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuItem
+                                                        onClick={() =>
+                                                            setEditStation(
+                                                                s.stationId
+                                                            )
+                                                        }>
+                                                        <Pencil
+                                                            size={14}
+                                                            className="mr-2"
+                                                        />
+                                                        Edit
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuItem
+                                                        onClick={() =>
+                                                            onDeleteStation(
+                                                                s.stationId
+                                                            )
+                                                        }
+                                                        className="text-destructive">
+                                                        <Trash
+                                                            size={14}
+                                                            className="mr-2"
+                                                        />
+                                                        Delete
+                                                    </DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+                                        </TabsTrigger>
+                                    ))}
+                                </TabsList>
+                            </div>
+                        </Tabs>
+                    </CardContent>
+                </Card>
+
+                {/* Assignments */}
+                <Card className="border-accent/20 gap-0 pt-3 pb-4 rounded-md">
+                    <CardHeader className="pb-2">
+                        <CardTitle className="flex items-center justify-between gap-2 text-md">
+                            <div className="flex flex-row items-center gap-2">
+                                <Users className="h-4 w-4 text-accent" />
+                                Station Assignments
+                            </div>
+                            {activeStation && (
+                                <Badge
+                                    variant="outline"
+                                    className="ml-2 text-xs bg-accent/10">
+                                    {stationAssignments?.data.length || 0}{" "}
+                                    positions
+                                </Badge>
+                            )}
+                        </CardTitle>
+                    </CardHeader>
+
+                    <CardContent>
+                        {stationAssignments?.data?.length ? (
+                            <StationTable
+                                headers={headers}
+                                values={stationAssignments.data}
+                            />
+                        ) : (
+                            <p className="text-sm text-muted-foreground text-center py-6">
+                                No positions assigned
+                            </p>
+                        )}
+                    </CardContent>
+                </Card>
+                {/* Legend */}
+                <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t">
+                    <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-1">
+                            <div className="w-2 h-2 rounded-full bg-accent" />
+                            <span>Active Station</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                            <div className="w-2 h-2 rounded-full bg-muted" />
+                            <span>Inactive Station</span>
+                        </div>
                     </div>
-                </Tabs>
-                {stationAssignments?.data?.length! > 0 ? (
-                    <StationTable
-                        headers={headers}
-                        values={stationAssignments?.data ?? []}
-                    />
-                ) : (
-                    <div className="flex flex-col items-center justify-center text-gray-500 italic py-8">
-                        <span>No positions found.</span>
-                    </div>
-                )}
+                    <span>{response?.data?.length || 0} total stations</span>
+                </div>
             </div>
 
             {editStation && (
                 <EditStationModal
                     stationId={editStation}
-                    open={true}
-                    onOpenChange={(open) => {
-                        if (!open) setEditStation(null)
-                    }}
+                    open
+                    onOpenChange={(o) => !o && setEditStation(null)}
                 />
             )}
             {viewStation && (
                 <StationDetailsModal
                     stationId={viewStation}
-                    open={true}
-                    onOpenChange={(open) => {
-                        if (!open) setViewStation(null)
-                    }}
+                    open
+                    onOpenChange={(o) => !o && setViewStation(null)}
                 />
             )}
         </>

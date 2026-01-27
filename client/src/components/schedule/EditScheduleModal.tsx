@@ -4,6 +4,7 @@ import {
     DialogContent,
     DialogHeader,
     DialogTitle,
+    DialogDescription,
 } from "@/components/ui/dialog"
 import {Label} from "../ui/label"
 import {fetchShiftsAsync} from "@/services/shift.service"
@@ -16,6 +17,13 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query"
 import {useEffect, useState} from "react"
 import {toast} from "sonner"
 import {editScheduleByIdAsync} from "@/services/schedule.service"
+import {
+    Select,
+    SelectTrigger,
+    SelectContent,
+    SelectItem,
+    SelectValue,
+} from "@/components/ui/select"
 
 type EditShiftProps = {
     scheduleId: string
@@ -37,7 +45,6 @@ export function EditScheduleModal({
     const queryClient = useQueryClient()
 
     /* -------------------- QUERIES -------------------- */
-
     const {data: stationsAssigned} = useQuery({
         queryKey: ["stationsAssigned", staffId],
         queryFn: () => fetchStaffAssignedToStationAsync(staffId),
@@ -67,26 +74,22 @@ export function EditScheduleModal({
     const {data: staffStationId} = useQuery({
         queryKey: ["staffStationId", staffId, selectedStationId],
         queryFn: () => getStaffStationIdAsync(staffId, selectedStationId!),
-        enabled: !!selectedStationId && open, // 🔥 IMPORTANT
+        enabled: !!selectedStationId && open,
     })
 
     /* -------------------- DEFAULT SELECTIONS -------------------- */
-
-    // Default station
     useEffect(() => {
         if (!selectedStationId && stationsAssigned?.data?.length) {
             setSelectedStationId(stationsAssigned.data[0].stationId)
         }
     }, [stationsAssigned, selectedStationId])
 
-    // Default assignment (after station changes)
     useEffect(() => {
         if (!selectedAssignmentId && assignments?.data?.length) {
             setSelectedAssignmentId(assignments.data[0].assignmentId)
         }
     }, [assignments, selectedAssignmentId])
 
-    // Default shift
     useEffect(() => {
         if (!selectedShiftId && shifts?.data?.length) {
             setSelectedShiftId(shifts.data[0].shiftId)
@@ -94,7 +97,6 @@ export function EditScheduleModal({
     }, [shifts, selectedShiftId])
 
     /* -------------------- MUTATION -------------------- */
-
     const {mutateAsync: editSchedule} = useMutation({
         mutationFn: editScheduleByIdAsync,
         onSuccess: () => {
@@ -110,7 +112,6 @@ export function EditScheduleModal({
     })
 
     /* -------------------- SUBMIT -------------------- */
-
     const onSubmit = async () => {
         if (
             !staffStationId?.data ||
@@ -130,61 +131,74 @@ export function EditScheduleModal({
     }
 
     /* -------------------- UI -------------------- */
-
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>Edit Schedule for {fullName}</DialogTitle>
+                    <DialogDescription className="text-sm text-gray-500">
+                        Modify the station, assignment, side duty, and shift for
+                        this staff member.
+                    </DialogDescription>
                 </DialogHeader>
 
-                <div className="space-y-4">
+                <div className="space-y-4 mt-4">
                     {/* STATION */}
-                    <div>
-                        <Label>Station</Label>
-                        {selectedStationId && stationsAssigned?.data && (
-                            <select
+                    {selectedStationId && stationsAssigned?.data && (
+                        <div>
+                            <Label>Station</Label>
+                            <Select
                                 value={selectedStationId}
-                                onChange={(e) => {
-                                    setSelectedStationId(e.target.value)
-                                    setSelectedAssignmentId(null) // 🔥 REQUIRED
-                                }}
-                                className="mt-1 w-full border rounded p-2">
-                                {stationsAssigned.data.map((station) => (
-                                    <option
-                                        key={station.stationId}
-                                        value={station.stationId}>
-                                        {station.stationName}
-                                    </option>
-                                ))}
-                            </select>
-                        )}
-                    </div>
+                                onValueChange={(val) => {
+                                    setSelectedStationId(val)
+                                    setSelectedAssignmentId(null)
+                                }}>
+                                <SelectTrigger className="text-accent w-full mt-1 py-5">
+                                    <SelectValue placeholder="Select Station" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {stationsAssigned.data.map((station) => (
+                                        <SelectItem
+                                            key={station.stationId}
+                                            value={station.stationId}
+                                            className="data-highlighted:bg-accent data-highlighted:text-background rounded px-2 py-1">
+                                            {station.stationName}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    )}
 
                     {/* ASSIGNMENT + SIDE DUTY */}
                     {selectedAssignmentId && assignments?.data && (
                         <div className="flex gap-4">
                             <div className="flex-1">
                                 <Label>Assignment</Label>
-                                <select
+                                <Select
                                     value={selectedAssignmentId}
-                                    onChange={(e) =>
-                                        setSelectedAssignmentId(e.target.value)
-                                    }
-                                    className="mt-1 w-full border rounded p-2">
-                                    {assignments.data.map((assignment) => (
-                                        <option
-                                            key={assignment.assignmentId}
-                                            value={assignment.assignmentId}>
-                                            {assignment.position}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onValueChange={(val) =>
+                                        setSelectedAssignmentId(val)
+                                    }>
+                                    <SelectTrigger className="text-accent w-full mt-1 py-5">
+                                        <SelectValue placeholder="Select Assignment" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {assignments.data.map((assignment) => (
+                                            <SelectItem
+                                                key={assignment.assignmentId}
+                                                value={assignment.assignmentId}
+                                                className="data-highlighted:bg-accent data-highlighted:text-background rounded px-2 py-1">
+                                                {assignment.position}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
 
                             <div className="flex-1">
                                 <Label>Side Duty</Label>
-                                <p className="border py-2 px-4 mt-1 rounded-sm">
+                                <p className="border py-2 px-4 mt-1 rounded-sm bg-gray-50 text-accent">
                                     {assignments.data.find(
                                         (a) =>
                                             a.assignmentId ===
@@ -196,28 +210,35 @@ export function EditScheduleModal({
                     )}
 
                     {/* SHIFT */}
-                    <div>
-                        <Label>Shift</Label>
-                        {selectedShiftId && shifts?.data && (
-                            <select
+                    {selectedShiftId && shifts?.data && (
+                        <div>
+                            <Label>Shift</Label>
+                            <Select
                                 value={selectedShiftId}
-                                onChange={(e) =>
-                                    setSelectedShiftId(e.target.value)
-                                }
-                                className="mt-1 w-full border rounded p-2">
-                                {shifts.data.map((shift) => (
-                                    <option
-                                        key={shift.shiftId}
-                                        value={shift.shiftId}>
-                                        {shift.shiftName}
-                                    </option>
-                                ))}
-                            </select>
-                        )}
-                    </div>
+                                onValueChange={(val) =>
+                                    setSelectedShiftId(val)
+                                }>
+                                <SelectTrigger className="text-accent w-full mt-1 py-5">
+                                    <SelectValue placeholder="Select Shift" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {shifts.data.map((shift) => (
+                                        <SelectItem
+                                            key={shift.shiftId}
+                                            value={shift.shiftId}
+                                            className="data-highlighted:bg-accent data-highlighted:text-background rounded px-2 py-1">
+                                            {shift.shiftName}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    )}
 
                     {/* SUBMIT */}
-                    <Button onClick={onSubmit} className="w-full">
+                    <Button
+                        onClick={onSubmit}
+                        className="w-full mt-4 bg-accent text-background hover:bg-accent/90">
                         Save Changes
                     </Button>
                 </div>

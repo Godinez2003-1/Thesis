@@ -10,7 +10,10 @@ var builder = WebApplication.CreateBuilder(args);
         .AddHangfireService(builder.Configuration)
         .AddMappingProfile()
         .AddHelpers()
-        .AddRepositories();
+        .AddRepositories()
+        .JwtConfiguration(builder.Configuration)
+        .AddSingletonServices()
+        .AddHttpContextAccessor();
     builder.Services.AddControllers();
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
@@ -26,6 +29,7 @@ var app = builder.Build();
     app.UseCors(builder.Configuration["Cors:Policy"]!);
     app.UseExceptionMiddleware();
     app.UseHttpsRedirection();
+    app.UseAuthentication();
     app.UseAuthorization();
     app.UseHangfireDashboard("/hangfire");
     RecurringJob.AddOrUpdate<RestDayJob>(

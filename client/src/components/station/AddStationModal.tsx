@@ -3,6 +3,7 @@ import {Button} from "../ui/button"
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -24,13 +25,16 @@ import {
 import {addStationAsync} from "@/services/station.service"
 import {useEffect, useState} from "react"
 import {useMutation, useQueryClient} from "@tanstack/react-query"
-import {PlusIcon, X} from "lucide-react"
+import {PlusIcon, Briefcase, Trash2} from "lucide-react"
 import {Input} from "../ui/input"
 import {toast} from "sonner"
+import {ScrollArea} from "../ui/scroll-area"
+import {Separator} from "../ui/separator"
 
 export default function AddStationModal() {
     const queryClient = useQueryClient()
     const [open, setOpen] = useState(false)
+    const [isAdding, setIsAdding] = useState(false)
 
     const form = useForm<CreateStationInfer>({
         resolver: zodResolver(CreateStationSchema),
@@ -38,6 +42,7 @@ export default function AddStationModal() {
             stationName: "",
             assignments: [],
         },
+        mode: "onChange",
     })
 
     const {fields, append, remove} = useFieldArray({
@@ -52,22 +57,22 @@ export default function AddStationModal() {
         mutationKey: ["stations", "add"],
         mutationFn: addStationAsync,
         onSuccess: async () => {
-            queryClient.invalidateQueries({queryKey: ["stations"]})
+            await queryClient.invalidateQueries({queryKey: ["stations"]})
             form.reset()
             setPositionInput("")
             setSideDutyInput("")
-            toast.success("Station added successfully", {
-                description: "The station has been added.",
-                id: "add-station-toast",
+            toast.success("Station created successfully", {
+                description: "The new station has been added to the system.",
             })
             setOpen(false)
         },
-        onError: async (error: any) => {
-            const message =
-                error?.response?.data?.message ||
-                error?.message ||
-                "Something went wrong"
-            toast.error(message, {id: "add-station"})
+        onError: (error: any) => {
+            toast.error("Creation failed", {
+                description:
+                    error?.response?.data?.message ||
+                    error?.message ||
+                    "Something went wrong",
+            })
         },
     })
 
@@ -76,43 +81,50 @@ export default function AddStationModal() {
             form.reset()
             setPositionInput("")
             setSideDutyInput("")
+            setIsAdding(false)
         }
     }, [open, form])
 
-    const onSubmit = async (data: CreateStationInfer) => {
-        if (positionInput && sideDutyInput) {
-            data.assignments.push({
-                position: positionInput,
-                sideDuty: sideDutyInput,
-            })
-        }
-        await mutateAsync(data)
-    }
+    const handleAddAssignment = () => {
+        if (!positionInput || !sideDutyInput) return
 
-    const onCancel = () => {
-        form.reset()
+        append({
+            position: positionInput,
+            sideDuty: sideDutyInput,
+        })
+
         setPositionInput("")
         setSideDutyInput("")
-        setOpen(false)
+        setIsAdding(false)
     }
 
-    const isAddAssignmentDisabled = !positionInput || !sideDutyInput
+    const handleRemoveAssignment = (index: number) => {
+        remove(index)
+    }
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button size="icon">
+                <Button className="gap-2 bg-accent text-background hover:bg-accent/90">
                     <PlusIcon size={16} />
+                    Add Station
                 </Button>
             </DialogTrigger>
 
-            <DialogContent className="sm:max-w-sm">
+            <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>Add Station</DialogTitle>
+                    <DialogTitle>Create New Station</DialogTitle>
+                    <DialogDescription>
+                        Add a new station and its assigned positions.
+                    </DialogDescription>
                 </DialogHeader>
 
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)}>
+                    <form
+                        onSubmit={form.handleSubmit((data) =>
+                            mutateAsync(data)
+                        )}
+                        className="space-y-4">
                         {/* Station Name */}
                         <FormField
                             control={form.control}
@@ -123,8 +135,8 @@ export default function AddStationModal() {
                                     <FormControl>
                                         <Input
                                             {...field}
-                                            placeholder="Enter station name"
-                                            className="mt-2"
+                                            placeholder="e.g. Counter"
+                                            autoComplete="off"
                                         />
                                     </FormControl>
                                     <FormMessage />
@@ -132,101 +144,134 @@ export default function AddStationModal() {
                             )}
                         />
 
-                        <div className="space-y-2 my-4">
-                            <div className="flex flex-row gap-2 items-end">
-                                <div className="space-y-4">
-                                    <FormLabel>Position</FormLabel>
-                                    <Input
-                                        placeholder="Position"
-                                        value={positionInput}
-                                        onChange={(e) =>
-                                            setPositionInput(e.target.value)
-                                        }
-                                    />
-                                </div>
-                                <div className="space-y-4">
-                                    <FormLabel>Side Duty</FormLabel>
-                                    <Input
-                                        placeholder="Side duty"
-                                        value={sideDutyInput}
-                                        onChange={(e) =>
-                                            setSideDutyInput(e.target.value)
-                                        }
-                                    />
-                                </div>
+                        <Separator />
+
+                        {/* Positions */}
+                        <div className="space-y-4">
+                            <div className="flex justify-between items-center">
+                                <h3 className="text-sm font-medium">
+                                    Station Positions
+                                </h3>
                                 <Button
                                     type="button"
-                                    size="icon"
-                                    disabled={isAddAssignmentDisabled}
-                                    onClick={() => {
-                                        append({
-                                            position: positionInput,
-                                            sideDuty: sideDutyInput,
-                                        })
-                                        setPositionInput("")
-                                        setSideDutyInput("")
-                                    }}>
-                                    <PlusIcon size={16} />
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setIsAdding(!isAdding)}
+                                    className="gap-1 border-accent/30 text-accent hover:bg-accent/10">
+                                    <PlusIcon size={14} />
+                                    {isAdding ? "Cancel" : "Add Position"}
                                 </Button>
                             </div>
 
-                            {form.formState.errors.assignments && (
-                                <p className="text-sm text-red-500">
-                                    {form.formState.errors.assignments.message}
-                                </p>
-                            )}
-                        </div>
-
-                        {/* Render added assignments */}
-
-                        <div className="mt-4">
-                            <h3 className="text-gray-400 text-sm mb-2">
-                                Positions:
-                            </h3>
-
-                            {fields.length > 0 ? (
-                                <div className="border rounded flex flex-col max-h-64">
-                                    <div className="grid grid-cols-3 gap-2 px-2 py-1 bg-gray-100 font-semibold text-sm sticky top-0 z-10">
-                                        <span>Position</span>
-                                        <span>Side Duty</span>
+                            {isAdding && (
+                                <div className="p-4 rounded-lg border border-accent/20 bg-accent/5 space-y-4">
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <Input
+                                            placeholder="Position"
+                                            value={positionInput}
+                                            onChange={(e) =>
+                                                setPositionInput(e.target.value)
+                                            }
+                                        />
+                                        <Input
+                                            placeholder="Side duty"
+                                            value={sideDutyInput}
+                                            onChange={(e) =>
+                                                setSideDutyInput(e.target.value)
+                                            }
+                                        />
                                     </div>
 
-                                    <ul className="overflow-y-auto">
+                                    <div className="flex justify-end gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => setIsAdding(false)}>
+                                            Cancel
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            onClick={handleAddAssignment}
+                                            disabled={
+                                                !positionInput || !sideDutyInput
+                                            }
+                                            className="bg-accent text-background hover:bg-accent/90">
+                                            Add
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {fields.length ? (
+                                <ScrollArea className="h-[200px] rounded-md border border-accent/20">
+                                    <div className="p-2 space-y-2">
                                         {fields.map((field, index) => (
-                                            <li
+                                            <div
                                                 key={field.id}
-                                                className="grid grid-cols-3 gap-2 px-2 py-1 items-center border-b last:border-b-0">
-                                                <span>{field.position}</span>
-                                                <span>{field.sideDuty}</span>
+                                                className="
+                                                    flex items-center justify-between
+                                                    p-3 rounded-lg border border-accent/20
+                                                    hover:bg-accent/5 transition
+                                                ">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="h-8 w-8 rounded-md bg-accent/15 flex items-center justify-center">
+                                                        <Briefcase className="h-4 w-4 text-accent" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-sm font-medium">
+                                                            {field.position}
+                                                        </p>
+                                                        <p className="text-xs text-muted-foreground">
+                                                            Side duty:{" "}
+                                                            {field.sideDuty}
+                                                        </p>
+                                                    </div>
+                                                </div>
+
                                                 <Button
                                                     type="button"
                                                     variant="ghost"
                                                     size="icon"
-                                                    className="ml-auto"
+                                                    className="hover:bg-destructive/10 hover:text-destructive"
                                                     onClick={() =>
-                                                        remove(index)
+                                                        handleRemoveAssignment(
+                                                            index
+                                                        )
                                                     }>
-                                                    <X />
+                                                    <Trash2 size={14} />
                                                 </Button>
-                                            </li>
+                                            </div>
                                         ))}
-                                    </ul>
-                                </div>
+                                    </div>
+                                </ScrollArea>
                             ) : (
-                                <p className="text-sm text-gray-400 italic">
-                                    No positions added yet.
-                                </p>
+                                <div className="py-8 border border-accent/20 rounded-lg bg-accent/5 text-center">
+                                    <Briefcase className="h-10 w-10 mx-auto mb-2 text-accent/40" />
+                                    <p className="text-sm text-muted-foreground">
+                                        No positions added yet
+                                    </p>
+                                </div>
                             )}
                         </div>
 
-                        <DialogFooter className="mt-10">
+                        <Separator />
+
+                        <DialogFooter>
                             <Button
                                 type="button"
                                 variant="outline"
-                                onClick={onCancel}>
+                                onClick={() => setOpen(false)}
+                                disabled={isPending}>
                                 Cancel
                             </Button>
-                            <Button disabled={isPending}>Add Station</Button>
+                            <Button
+                                type="submit"
+                                disabled={isPending || !form.formState.isValid}
+                                className="bg-accent text-background hover:bg-accent/90">
+                                Create Station
+                            </Button>
                         </DialogFooter>
                     </form>
                 </Form>

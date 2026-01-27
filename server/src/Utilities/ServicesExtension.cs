@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Hangfire;
 using Microsoft.EntityFrameworkCore;
 using src.Data;
@@ -10,6 +11,8 @@ using src.Helpers;
 using src.Helpers.Interfaces;
 using src.Repositories;
 using src.Repositories.Interfaces;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace src.Utilities
 {
@@ -53,7 +56,8 @@ namespace src.Utilities
                 .AddScoped<IShiftRepository, ShiftRepository>()
                 .AddScoped<IStationRepository, StationRepository>()
                 .AddScoped<IAssignmentRepository, AssignmentRepository>()
-                .AddScoped<IScheduleRepository, ScheduleRepository>();
+                .AddScoped<IScheduleRepository, ScheduleRepository>()
+                .AddScoped<IAuthenticationRepository, AuthenticationRepository>();
             return services;
         }
 
@@ -63,7 +67,8 @@ namespace src.Utilities
                 .AddScoped<IShiftHelper, ShiftHelper>()
                 .AddScoped<IStationHelper, StationHelper>()
                 .AddScoped<IAssignmentHelper, AssignmentHelper>()
-                .AddScoped<IScheduleHelper, ScheduleHelper>();
+                .AddScoped<IScheduleHelper, ScheduleHelper>()
+                .AddScoped<IAuthenticationHelper, AuthenticationHelper>();
             return services;
         }
 
@@ -73,6 +78,52 @@ namespace src.Utilities
             services.AddHangfire(configuration => configuration.UseSqlServerStorage(connectionString));
 
             services.AddHangfireServer();
+            return services;
+        }
+
+        public static IServiceCollection JwtConfiguration(this IServiceCollection services, IConfiguration configuration)
+        {
+            var key = configuration["JWT:Key"] ?? throw new Exception("Key not found");
+            var keyBytes = Encoding.UTF8.GetBytes(key); // Use a secure key
+
+            services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            }).AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = false,
+                    ValidateAudience = false,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = "YourIssuer",
+                    ValidAudience = "YourAudience",
+                    IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+                };
+
+                // Allow reading token from HttpOnly cookie
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        if (context.Request.Cookies.ContainsKey("jwt"))
+                        {
+                            context.Token = context.Request.Cookies["jwt"];
+                        }
+                        return Task.CompletedTask;
+                    }
+                };
+            });
+
+            return services;
+        }
+
+        public static IServiceCollection AddSingletonServices(this IServiceCollection services)
+        {
+            services.AddSingleton<JWTProvider>();
+            services.AddSingleton<HttpOnlyCookieProvider>();
             return services;
         }
     }

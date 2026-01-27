@@ -2,7 +2,7 @@ import {useForm, useFieldArray} from "react-hook-form"
 import {zodResolver} from "@hookform/resolvers/zod"
 import {useEffect, useState} from "react"
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query"
-import {PlusIcon, X} from "lucide-react"
+import {PlusIcon, Trash2, Briefcase} from "lucide-react"
 
 import {
     Dialog,
@@ -21,6 +21,8 @@ import {
     FormLabel,
     FormMessage,
 } from "../ui/form"
+import {ScrollArea} from "../ui/scroll-area"
+import {Separator} from "../ui/separator"
 
 import {
     fetchStationByIdAsync,
@@ -42,6 +44,7 @@ export default function EditStationModal({
     onOpenChange,
 }: Props) {
     const queryClient = useQueryClient()
+    const [isAdding, setIsAdding] = useState(false)
 
     const form = useForm<EditStationInfer>({
         resolver: zodResolver(EditStationSchema),
@@ -51,10 +54,7 @@ export default function EditStationModal({
         },
     })
 
-    const {fields, append, remove} = useFieldArray<
-        EditStationInfer,
-        "assignments"
-    >({
+    const {fields, append, remove} = useFieldArray({
         control: form.control,
         name: "assignments",
     })
@@ -65,11 +65,13 @@ export default function EditStationModal({
     const {data: station} = useQuery({
         queryKey: ["station", stationId],
         queryFn: () => fetchStationByIdAsync(stationId),
+        enabled: open,
     })
 
     const {data: assignments} = useQuery({
         queryKey: ["station", stationId, "assignments"],
         queryFn: () => fetchAllAssignmentByStationId(stationId),
+        enabled: open,
     })
 
     useEffect(() => {
@@ -89,10 +91,10 @@ export default function EditStationModal({
         mutationFn: editStationByIdAsync,
         onSuccess: async () => {
             await queryClient.invalidateQueries({queryKey: ["stations"]})
-            ;(await queryClient.invalidateQueries({
+            await queryClient.invalidateQueries({
                 queryKey: ["stationAssignments", stationId],
-            }),
-                toast.success("Station updated successfully"))
+            })
+            toast.success("Station updated successfully")
             onOpenChange(false)
         },
         onError: (err: any) => {
@@ -107,15 +109,30 @@ export default function EditStationModal({
         })
     }
 
+    const handleAddAssignment = () => {
+        if (!positionInput || !sideDutyInput) return
+
+        append({
+            position: positionInput,
+            sideDuty: sideDutyInput,
+        })
+
+        setPositionInput("")
+        setSideDutyInput("")
+        setIsAdding(false)
+    }
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-sm">
+            <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>Edit Station</DialogTitle>
                 </DialogHeader>
 
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)}>
+                    <form
+                        onSubmit={form.handleSubmit(onSubmit)}
+                        className="space-y-4">
                         {/* Station Name */}
                         <FormField
                             control={form.control}
@@ -131,81 +148,130 @@ export default function EditStationModal({
                             )}
                         />
 
-                        {/* Add Assignment */}
-                        <div className="flex gap-2 items-end my-4">
-                            <div>
-                                <FormLabel>Position</FormLabel>
-                                <Input
-                                    value={positionInput}
-                                    placeholder="Enter position"
-                                    onChange={(e) =>
-                                        setPositionInput(e.target.value)
-                                    }
-                                />
+                        <Separator />
+
+                        {/* Assignments */}
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between">
+                                <h3 className="text-sm font-medium">
+                                    Station Positions
+                                </h3>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setIsAdding(!isAdding)}
+                                    className="gap-1 border-accent/30 text-accent hover:bg-accent/10">
+                                    <PlusIcon size={14} />
+                                    {isAdding ? "Cancel" : "Add Position"}
+                                </Button>
                             </div>
 
-                            <div>
-                                <FormLabel>Side Duty</FormLabel>
-                                <Input
-                                    value={sideDutyInput}
-                                    placeholder="Enter side duty"
-                                    onChange={(e) =>
-                                        setSideDutyInput(e.target.value)
-                                    }
-                                />
-                            </div>
+                            {isAdding && (
+                                <div className="p-4 rounded-lg border border-accent/20 bg-accent/5 space-y-4">
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <Input
+                                            placeholder="Position"
+                                            value={positionInput}
+                                            onChange={(e) =>
+                                                setPositionInput(e.target.value)
+                                            }
+                                        />
+                                        <Input
+                                            placeholder="Side duty"
+                                            value={sideDutyInput}
+                                            onChange={(e) =>
+                                                setSideDutyInput(e.target.value)
+                                            }
+                                        />
+                                    </div>
 
-                            <Button
-                                type="button"
-                                size="icon"
-                                disabled={!positionInput || !sideDutyInput}
-                                onClick={() => {
-                                    append({
-                                        position: positionInput,
-                                        sideDuty: sideDutyInput,
-                                    })
-                                    setPositionInput("")
-                                    setSideDutyInput("")
-                                }}>
-                                <PlusIcon size={16} />
-                            </Button>
+                                    <div className="flex justify-end gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => setIsAdding(false)}>
+                                            Cancel
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            onClick={handleAddAssignment}
+                                            disabled={
+                                                !positionInput || !sideDutyInput
+                                            }
+                                            className="bg-accent text-background hover:bg-accent/90">
+                                            Add
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {fields.length ? (
+                                <ScrollArea className="h-[200px] rounded-md border border-accent/20">
+                                    <div className="p-2 space-y-2">
+                                        {fields.map((field, index) => (
+                                            <div
+                                                key={field.id}
+                                                className="
+                                                    flex items-center justify-between
+                                                    p-3 rounded-lg border border-accent/20
+                                                    hover:bg-accent/5 transition
+                                                ">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="h-8 w-8 rounded-md bg-accent/15 flex items-center justify-center">
+                                                        <Briefcase className="h-4 w-4 text-accent" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-sm font-medium">
+                                                            {field.position}
+                                                        </p>
+                                                        <p className="text-xs text-muted-foreground">
+                                                            Side duty:{" "}
+                                                            {field.sideDuty}
+                                                        </p>
+                                                    </div>
+                                                </div>
+
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="hover:bg-destructive/10 hover:text-destructive"
+                                                    onClick={() =>
+                                                        remove(index)
+                                                    }>
+                                                    <Trash2 size={14} />
+                                                </Button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </ScrollArea>
+                            ) : (
+                                <div className="py-8 border border-accent/20 rounded-lg bg-accent/5 text-center">
+                                    <Briefcase className="h-10 w-10 mx-auto mb-2 text-accent/40" />
+                                    <p className="text-sm text-muted-foreground">
+                                        No positions added yet
+                                    </p>
+                                </div>
+                            )}
                         </div>
 
-                        {/* Assignment List */}
-                        {fields.length > 0 ? (
-                            <div className="border rounded max-h-64 flex flex-col">
-                                <div className="grid grid-cols-3 px-2 py-1 bg-gray-100 font-semibold text-sm sticky top-0">
-                                    <span>Position</span>
-                                    <span>Side Duty</span>
-                                </div>
+                        <Separator />
 
-                                <ul className="overflow-y-auto">
-                                    {fields.map((field, index) => (
-                                        <li
-                                            key={field.id}
-                                            className="grid grid-cols-3 px-2 py-1 border-b items-center">
-                                            <span>{field.position}</span>
-                                            <span>{field.sideDuty}</span>
-                                            <Button
-                                                type="button"
-                                                size="icon"
-                                                variant="ghost"
-                                                className="ml-auto"
-                                                onClick={() => remove(index)}>
-                                                <X />
-                                            </Button>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ) : (
-                            <p className="text-sm text-gray-400 italic">
-                                No positions added yet.
-                            </p>
-                        )}
-
-                        <DialogFooter className="mt-6">
-                            <Button type="submit" disabled={isPending}>
+                        <DialogFooter>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => onOpenChange(false)}
+                                disabled={isPending}>
+                                Cancel
+                            </Button>
+                            <Button
+                                type="submit"
+                                disabled={isPending}
+                                className="bg-accent text-background hover:bg-accent/90">
                                 Save Changes
                             </Button>
                         </DialogFooter>

@@ -16,14 +16,9 @@ namespace src.Helpers.Interfaces
         Task UpdateAsync(Guid id, EditStaffWithStationDto dto);
         Task DeleteAsync(Guid id);
         Task AddStaffToStationAsync(Guid staffId, List<Guid> stationIds);
-        // Task<IEnumerable<StaffNameDto>> GetAllUnassignedStaffAsync();
-        // Task AssignStaffToStationAsync(Guid staffId, Guid stationId);
-        // Task<IEnumerable<StaffNameDto>> GetAllByStationIdAsync(Guid stationId);
-        // Task AssignStaffToAssignmentAsync(Guid staffId, Guid assignmentId);
         Task<IEnumerable<StationResponseDto>> GetStaffAssignedStationAsync(Guid staffId);
         Task<int> GetUnAssignedCountAsync();
         Task<Guid> GetStaffStationIdAsync(Guid staffId, Guid stationId);
         Task<IEnumerable<StaffRestDayDto>> GetStaffRestDaysAsync();
-
     }
 }

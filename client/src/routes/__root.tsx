@@ -11,7 +11,6 @@ export const Route = createRootRoute({
 
 function RootComponent() {
     const location = useLocation()
-    const title = "OptiSched"
     const routes: RouteProps[] = [
         {
             title: "Staffs",
@@ -47,7 +46,7 @@ function RootComponent() {
     return (
         <React.Fragment>
             <SidebarProvider>
-                <AppSidebar title={title} routes={routesWithActive} />
+                <AppSidebar routes={routesWithActive} />
                 <Outlet />
             </SidebarProvider>
         </React.Fragment>

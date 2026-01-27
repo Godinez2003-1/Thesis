@@ -93,7 +93,7 @@ export function EditStaffModal({
             })
             toast.success("Staff updated successfully", {
                 description: "The staff has been updated",
-                id: "update-shift",
+                id: "update-staff",
             })
             onOpenChange(false)
         },
@@ -106,6 +106,11 @@ export function EditStaffModal({
         },
     })
 
+    // Determine if the station selection should be visible
+    const selectedRole = form.watch("role")
+    const shouldShowStations = selectedRole === Role.Staff
+
+    // Initialize form values and selected stations on load
     useEffect(() => {
         if (response?.data) {
             form.reset({
@@ -121,7 +126,7 @@ export function EditStaffModal({
         if (stationsAssigned) {
             setSelected(stationsAssigned.data.map((s) => s.stationId))
         }
-    }, [response, form])
+    }, [response, stationsAssigned, form])
 
     const toggle = (value: string) => {
         setSelected((prev) =>
@@ -132,7 +137,18 @@ export function EditStaffModal({
     }
 
     const onSubmit = async (data: EditStaffInfer) => {
-        await mutateAsync({staffId, ...data, stationIds: selected})
+        // Only send stations if role is Staff
+        if (shouldShowStations && selected.length === 0) {
+            toast.error("Please select at least one station for Staff role")
+            return
+        }
+
+        const payload = {
+            staffId,
+            ...data,
+            stationIds: shouldShowStations ? selected : [],
+        }
+        await mutateAsync(payload)
     }
 
     const textFields = [
@@ -161,6 +177,10 @@ export function EditStaffModal({
             <DialogContent className="max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>Edit Staff</DialogTitle>
+                    <p className="text-sm text-muted-foreground mt-1">
+                        Update staff details below. Select stations only if the
+                        role is "Staff".
+                    </p>
                 </DialogHeader>
 
                 {isPending ? (
@@ -187,31 +207,40 @@ export function EditStaffModal({
                                 />
                             ))}
 
-                            <div>
-                                <Label className="mb-2">Stations</Label>
-                                <Popover>
-                                    <PopoverTrigger asChild>
-                                        <Button
-                                            variant="outline"
-                                            role="combobox"
-                                            className="w-full justify-between p-4.5">
-                                            {selected.length > 0
-                                                ? `${selected.length} selected`
-                                                : "Select stations"}
-                                            <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
-                                        </Button>
-                                    </PopoverTrigger>
+                            {/* Stations - only show if Staff */}
+                            {shouldShowStations && (
+                                <div className="col-span-2">
+                                    <Label className="mb-2">Stations</Label>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <Button
+                                                variant="outline"
+                                                role="combobox"
+                                                className="w-full justify-between p-4.5">
+                                                {selected.length > 0
+                                                    ? selected
+                                                          .map(
+                                                              (id) =>
+                                                                  stations?.data.find(
+                                                                      (s) =>
+                                                                          s.stationId ===
+                                                                          id
+                                                                  )?.stationName
+                                                          )
+                                                          .join(", ")
+                                                    : "Select stations"}
+                                                <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
+                                            </Button>
+                                        </PopoverTrigger>
 
-                                    <PopoverContent className="w-full p-0 ">
-                                        <Command>
-                                            <CommandInput placeholder="Search station..." />
-                                            <CommandEmpty>
-                                                No station found.
-                                            </CommandEmpty>
-
-                                            <CommandGroup>
-                                                {stations?.data &&
-                                                    stations?.data.map(
+                                        <PopoverContent className="w-full p-0">
+                                            <Command>
+                                                <CommandInput placeholder="Search station..." />
+                                                <CommandEmpty>
+                                                    No station found.
+                                                </CommandEmpty>
+                                                <CommandGroup>
+                                                    {stations?.data?.map(
                                                         (
                                                             station: StationProps
                                                         ) => (
@@ -223,82 +252,166 @@ export function EditStaffModal({
                                                                     toggle(
                                                                         station.stationId
                                                                     )
-                                                                }>
-                                                                <Check
-                                                                    className={cn(
-                                                                        "mr-2 h-4 w-4",
-                                                                        selected.includes(
-                                                                            station.stationId
-                                                                        )
-                                                                            ? "opacity-100 border"
-                                                                            : "opacity-0 border"
-                                                                    )}
-                                                                />
-                                                                {
-                                                                    station.stationName
                                                                 }
+                                                                className="group flex items-center justify-between px-3 py-2 rounded hover:bg-accent/10 hover:text-background cursor-pointer transition-colors">
+                                                                <div className="flex items-center">
+                                                                    <Check
+                                                                        className={cn(
+                                                                            "mr-2 h-4 w-4",
+                                                                            selected.includes(
+                                                                                station.stationId
+                                                                            )
+                                                                                ? "opacity-100"
+                                                                                : "opacity-0"
+                                                                        )}
+                                                                    />
+                                                                    <span className="group-hover:text-background">
+                                                                        {
+                                                                            station.stationName
+                                                                        }
+                                                                    </span>
+                                                                </div>
                                                             </CommandItem>
                                                         )
                                                     )}
-                                            </CommandGroup>
-                                        </Command>
-                                    </PopoverContent>
-                                </Popover>
-                            </div>
+                                                </CommandGroup>
+                                            </Command>
+                                        </PopoverContent>
+                                    </Popover>
+                                </div>
+                            )}
 
+                            {/* Status */}
                             <FormField
                                 control={form.control}
                                 name="status"
                                 render={({field}) => (
                                     <FormItem>
                                         <FormLabel>Status</FormLabel>
-                                        <FormControl>
-                                            <select
-                                                className="border rounded p-2 w-full"
-                                                value={field.value}
-                                                onChange={(e) =>
-                                                    field.onChange(
-                                                        Number(e.target.value)
-                                                    )
-                                                }>
-                                                {statusOptions.map((opt) => (
-                                                    <option
-                                                        key={opt.value}
-                                                        value={opt.value}>
-                                                        {opt.label}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </FormControl>
+                                        <Popover>
+                                            <PopoverTrigger asChild>
+                                                <Button
+                                                    variant="outline"
+                                                    role="combobox"
+                                                    className="w-full justify-between p-4.5">
+                                                    {statusOptions.find(
+                                                        (opt) =>
+                                                            opt.value ===
+                                                            field.value
+                                                    )?.label || "Select status"}
+                                                    <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
+                                                </Button>
+                                            </PopoverTrigger>
+                                            <PopoverContent className="w-full p-0">
+                                                <Command>
+                                                    <CommandInput placeholder="Search status..." />
+                                                    <CommandEmpty>
+                                                        No status found.
+                                                    </CommandEmpty>
+                                                    <CommandGroup>
+                                                        {statusOptions.map(
+                                                            (opt) => (
+                                                                <CommandItem
+                                                                    key={
+                                                                        opt.value
+                                                                    }
+                                                                    onSelect={() =>
+                                                                        field.onChange(
+                                                                            opt.value
+                                                                        )
+                                                                    }
+                                                                    className="group flex items-center justify-between px-3 py-2 rounded hover:bg-accent/10 hover:text-background cursor-pointer transition-colors">
+                                                                    <div className="flex items-center">
+                                                                        <Check
+                                                                            className={cn(
+                                                                                "mr-2 h-4 w-4",
+                                                                                field.value ===
+                                                                                    opt.value
+                                                                                    ? "opacity-100"
+                                                                                    : "opacity-0"
+                                                                            )}
+                                                                        />
+                                                                        <span className="group-hover:text-background">
+                                                                            {
+                                                                                opt.label
+                                                                            }
+                                                                        </span>
+                                                                    </div>
+                                                                </CommandItem>
+                                                            )
+                                                        )}
+                                                    </CommandGroup>
+                                                </Command>
+                                            </PopoverContent>
+                                        </Popover>
                                         <FormMessage />
                                     </FormItem>
                                 )}
                             />
 
+                            {/* Role */}
                             <FormField
                                 control={form.control}
                                 name="role"
                                 render={({field}) => (
                                     <FormItem>
                                         <FormLabel>Role</FormLabel>
-                                        <FormControl>
-                                            <select
-                                                className="border rounded p-2 w-full"
-                                                value={field.value}
-                                                onChange={(e) =>
-                                                    field.onChange(
-                                                        Number(e.target.value)
-                                                    )
-                                                }>
-                                                {roleOptions.map((opt) => (
-                                                    <option
-                                                        key={opt.value}
-                                                        value={opt.value}>
-                                                        {opt.label}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </FormControl>
+                                        <Popover>
+                                            <PopoverTrigger asChild>
+                                                <Button
+                                                    variant="outline"
+                                                    role="combobox"
+                                                    className="w-full justify-between p-4.5">
+                                                    {roleOptions.find(
+                                                        (opt) =>
+                                                            opt.value ===
+                                                            field.value
+                                                    )?.label || "Select role"}
+                                                    <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
+                                                </Button>
+                                            </PopoverTrigger>
+                                            <PopoverContent className="w-full p-0">
+                                                <Command>
+                                                    <CommandInput placeholder="Search role..." />
+                                                    <CommandEmpty>
+                                                        No role found.
+                                                    </CommandEmpty>
+                                                    <CommandGroup>
+                                                        {roleOptions.map(
+                                                            (opt) => (
+                                                                <CommandItem
+                                                                    key={
+                                                                        opt.value
+                                                                    }
+                                                                    onSelect={() =>
+                                                                        field.onChange(
+                                                                            opt.value
+                                                                        )
+                                                                    }
+                                                                    className="group flex items-center justify-between px-3 py-2 rounded hover:bg-accent/10 hover:text-background cursor-pointer transition-colors">
+                                                                    <div className="flex items-center">
+                                                                        <Check
+                                                                            className={cn(
+                                                                                "mr-2 h-4 w-4",
+                                                                                field.value ===
+                                                                                    opt.value
+                                                                                    ? "opacity-100"
+                                                                                    : "opacity-0"
+                                                                            )}
+                                                                        />
+                                                                        <span className="group-hover:text-background">
+                                                                            {
+                                                                                opt.label
+                                                                            }
+                                                                        </span>
+                                                                    </div>
+                                                                </CommandItem>
+                                                            )
+                                                        )}
+                                                    </CommandGroup>
+                                                </Command>
+                                            </PopoverContent>
+                                        </Popover>
                                         <FormMessage />
                                     </FormItem>
                                 )}
@@ -307,7 +420,7 @@ export function EditStaffModal({
                             <CardFooter className="col-span-2 px-0">
                                 <Button
                                     type="submit"
-                                    className="w-full"
+                                    className="w-full bg-accent hover:bg-accent/80 text-background"
                                     disabled={saving}>
                                     {saving ? "Saving..." : "Save Changes"}
                                 </Button>

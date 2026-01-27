@@ -1,22 +1,34 @@
+import {useState} from "react"
+import {useMutation, useQueryClient} from "@tanstack/react-query"
+import {MoreHorizontal, Info, Pencil, Trash} from "lucide-react"
+
+import {deleteShiftByIdAsync} from "@/services/shift.service"
+import {showDeleteConfirmation} from "@/utils/dialog.util"
+
+import {EditShiftModal} from "./EditShiftModal"
+import {ShiftDetailDialog} from "./ShiftDetailDialog"
+
 import {
-    TableHeader,
-    TableRow,
-    TableHead,
+    Table,
     TableBody,
     TableCell,
-    Table,
+    TableHead,
+    TableHeader,
+    TableRow,
 } from "../ui/table"
 import {Button} from "../ui/button"
-import {Info, Pencil, Trash} from "lucide-react"
-import {useMutation, useQueryClient} from "@tanstack/react-query"
-import {showDeleteConfirmation} from "@/utils/dialog.util"
-import type {ShiftProps} from "@/types/shift.type"
+import {Badge} from "../ui/badge"
+
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
 import {formatTime24to12} from "@/utils/formatTime"
-import {deleteShiftByIdAsync} from "@/services/shift.service"
-import {useState} from "react"
-import {ShiftDetailDialog} from "./ShiftDetailDialog"
-import {EditShiftModal} from "./EditShiftModal"
-import {toast} from "sonner"
+import type {ShiftProps} from "@/types/shift.type"
 
 export default function ShiftTable({
     headers,
@@ -26,106 +38,142 @@ export default function ShiftTable({
     values: ShiftProps[]
 }) {
     const queryClient = useQueryClient()
+
+    const [editShiftId, setEditShiftId] = useState<string | null>(null)
+    const [viewShiftId, setViewShiftId] = useState<string | null>(null)
+
     const {mutateAsync} = useMutation({
         mutationFn: deleteShiftByIdAsync,
         onSuccess: () => {
             queryClient.invalidateQueries({queryKey: ["shifts"]})
-            toast.success("Shift deleted successfully", {
-                description: "The shift has been deleted.",
-            })
         },
     })
-    const [viewShiftId, setViewShiftId] = useState<string | null>(null)
-    const [editShiftId, setEditShiftId] = useState<string | null>(null)
 
     return (
         <>
             <Table>
                 <TableHeader>
-                    <TableRow>
+                    <TableRow className="bg-accent text-background hover:bg-accent/80 transition-colors rounded-r-full">
                         {headers.map((header) => (
-                            <TableHead key={header}>{header}</TableHead>
+                            <TableHead
+                                key={header}
+                                className="group transition-colors">
+                                {header}
+                            </TableHead>
                         ))}
                     </TableRow>
                 </TableHeader>
+
                 <TableBody>
-                    {values.map((value) => {
+                    {values.map((shift) => {
                         return (
-                            <TableRow key={value.shiftId}>
-                                <TableCell>{value.shiftName}</TableCell>
+                            <TableRow
+                                key={shift.shiftId}
+                                className="transition-colors hover:bg-accent/60 hover:shadow-sm hover:text-background cursor-pointer">
+                                <TableCell>{shift.shiftName}</TableCell>
                                 <TableCell>
-                                    {formatTime24to12(value.timeIn)}
+                                    {formatTime24to12(shift.timeIn)}
                                 </TableCell>
                                 <TableCell>
-                                    {formatTime24to12(value.timeOut)}
+                                    {formatTime24to12(shift.timeOut)}
                                 </TableCell>
                                 <TableCell>
-                                    {formatTime24to12(value.breakStart)}
+                                    {formatTime24to12(shift.breakStart)}
                                 </TableCell>
                                 <TableCell>
-                                    {formatTime24to12(value.breakEnd)}
+                                    {formatTime24to12(shift.breakEnd)}
                                 </TableCell>
 
                                 <TableCell>
-                                    {new Date(
-                                        value.createdAt
-                                    ).toLocaleDateString()}
+                                    <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-200 transition-colors">
+                                        {new Date(
+                                            shift.createdAt
+                                        ).toLocaleDateString()}
+                                    </Badge>
                                 </TableCell>
-                                <TableCell className="flex items-center gap-1">
-                                    <TableCell className="flex gap-1 p-0">
-                                        <Button
-                                            size="icon"
-                                            className="h-7 w-7 bg-blue-700"
-                                            onClick={() =>
-                                                setEditShiftId(value.shiftId)
-                                            }>
-                                            <Pencil className="h-4 w-4" />
-                                        </Button>
 
-                                        <Button
-                                            size="icon"
-                                            className="h-7 w-7 p-0 mx-1 bg-red-700"
-                                            onClick={async () => {
-                                                const response =
-                                                    await showDeleteConfirmation()
-                                                if (!response.isConfirmed)
-                                                    return
-                                                await mutateAsync(value.shiftId)
-                                            }}>
-                                            <Trash className="h-4 w-4" />
-                                        </Button>
+                                {/* ACTIONS */}
+                                <TableCell>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button
+                                                size="icon"
+                                                variant="ghost"
+                                                className="h-8 w-8 hover:text-background hover:bg-accent transition-colors">
+                                                <MoreHorizontal className="h-4 w-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
 
-                                        <Button
-                                            size="icon"
-                                            className="h-7 w-7 p-0 bg-green-700"
-                                            onClick={() => {
-                                                setViewShiftId(value.shiftId)
-                                            }}>
-                                            <Info className="h-4 w-4" />
-                                        </Button>
-                                    </TableCell>
+                                        <DropdownMenuContent
+                                            align="end"
+                                            className="w-48">
+                                            {/* VIEW */}
+                                            <DropdownMenuItem
+                                                onClick={() =>
+                                                    setViewShiftId(
+                                                        shift.shiftId
+                                                    )
+                                                }
+                                                className="group cursor-pointer transition-colors hover:bg-accent hover:text-background focus:bg-accent focus:text-background">
+                                                <Info className="mr-2 h-4 w-4 text-muted-foreground group-hover:text-background" />
+                                                View details
+                                            </DropdownMenuItem>
+
+                                            {/* EDIT */}
+                                            <DropdownMenuItem
+                                                onClick={() =>
+                                                    setEditShiftId(
+                                                        shift.shiftId
+                                                    )
+                                                }
+                                                className="group cursor-pointer transition-colors hover:bg-accent hover:text-background focus:bg-accent focus:text-background">
+                                                <Pencil className="mr-2 h-4 w-4 text-muted-foreground group-hover:text-background" />
+                                                Edit shift
+                                            </DropdownMenuItem>
+
+                                            <DropdownMenuSeparator />
+
+                                            {/* DELETE */}
+                                            <DropdownMenuItem
+                                                onClick={async () => {
+                                                    const res =
+                                                        await showDeleteConfirmation()
+                                                    if (!res.isConfirmed) return
+                                                    await mutateAsync(
+                                                        shift.shiftId
+                                                    )
+                                                }}
+                                                className="group cursor-pointer transition-colors text-red-600 hover:bg-red-50 hover:text-red-700 focus:bg-red-50 focus:text-red-700">
+                                                <Trash className="mr-2 h-4 w-4 group-hover:text-red-700" />
+                                                Delete shift
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
                                 </TableCell>
                             </TableRow>
                         )
                     })}
                 </TableBody>
             </Table>
+
+            {/* EDIT MODAL */}
+            {editShiftId && (
+                <EditShiftModal
+                    shiftId={editShiftId}
+                    open={true}
+                    onOpenChange={(open) => {
+                        if (!open) setEditShiftId(null)
+                    }}
+                />
+            )}
+
+            {/* VIEW DIALOG */}
             {viewShiftId && (
                 <ShiftDetailDialog
                     shiftId={viewShiftId}
                     open={true}
                     onOpenChange={(open) => {
                         if (!open) setViewShiftId(null)
-                    }}
-                />
-            )}
-
-            {editShiftId && (
-                <EditShiftModal
-                    shiftId={editShiftId}
-                    open={true}
-                    onOpenChange={(open: boolean) => {
-                        if (!open) setEditShiftId(null)
                     }}
                 />
             )}
