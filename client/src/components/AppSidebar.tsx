@@ -7,13 +7,14 @@ import {
     SidebarGroup,
     SidebarFooter,
 } from "./ui/sidebar"
-import {UserCircle2, LogOut, User} from "lucide-react"
+import {UserCircle2, LogOut, Badge} from "lucide-react"
 import {cn} from "@/lib/utils" // Assuming you have a utility for class names
 import {useMemo} from "react"
 
 interface UserData {
     name: string
     email: string
+    role: string
 }
 
 interface AppSidebarProps {
@@ -33,6 +34,7 @@ export function AppSidebar({
     const defaultUser: UserData = {
         name: "John Doe",
         email: "john.doe@example.com",
+        role: "Manager",
     }
 
     const user = propUser || defaultUser
@@ -82,7 +84,7 @@ export function AppSidebar({
                                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1",
                                         isActive
                                             ? "bg-accent text-background shadow-sm"
-                                            : "text-muted-foreground"
+                                            : "text-muted-foreground",
                                     )}>
                                     <span className="shrink-0">
                                         {route.icon}
@@ -99,47 +101,58 @@ export function AppSidebar({
 
             {/* User Section */}
             <SidebarFooter className="border-t border-border/50">
-                <div className="px-4 py-4 space-y-3">
+                <div className="px-3 py-4 space-y-3">
                     {/* User Profile */}
-                    <div
-                        className="flex items-center gap-3 p-3 rounded-lg bg-accent/5 hover:bg-accent/10 
-    transition-colors cursor-default group"
-                        aria-label="User profile">
-                        <div className="relative">
-                            <UserCircle2 className="w-10 h-10 text-accent/70" />
-                            <div className="absolute inset-0 rounded-full ring-1 ring-accent/20" />{" "}
-                            {/* thinner ring */}
+                    <Link
+                        to="/profile"
+                        aria-label="Open user profile"
+                        className="
+        group flex items-center gap-3 rounded-xl p-3
+        bg-accent/5 hover:bg-accent/10
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
+        transition-colors
+      ">
+                        {/* Avatar */}
+                        <div className="relative shrink-0">
+                            <UserCircle2 className="h-10 w-10 text-accent/70" />
+                            <span className="absolute inset-0 rounded-full ring-1 ring-accent/20" />
                         </div>
 
-                        <div className="flex-1 min-w-0">
-                            <p className="text-sm font-semibold text-foreground truncate">
-                                {user.name}
-                            </p>
-                            <p className="text-xs text-muted-foreground truncate">
+                        {/* User Info */}
+                        <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                                <p className="truncate text-sm font-semibold text-foreground">
+                                    {user.name}
+                                </p>
+
+                                {/* Role Badge */}
+                                <span className="rounded-full px-2 py-0.5 text-[11px] font-medium bg-accent text-background">
+                                    {user.role}
+                                </span>
+                            </div>
+
+                            <p className="truncate text-xs text-muted-foreground">
                                 {user.email}
                             </p>
                         </div>
-                    </div>
+                    </Link>
 
-                    {/* User Actions */}
+                    {/* Actions */}
                     <div className="space-y-1">
-                        <Link
-                            to="/profile"
-                            className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm
-               text-muted-foreground hover:bg-accent/10 hover:text-accent-foreground
-               transition-colors focus-visible:outline-none focus-visible:ring-1
-               focus-visible:ring-accent focus-visible:ring-offset-0">
-                            <User className="w-4 h-4" />
-                            <span>Profile</span>
-                        </Link>
-
                         <button
-                            onClick={onLogout || (() => alert("Logout"))}
-                            className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm
-                       text-muted-foreground hover:bg-destructive/10 hover:text-destructive
-                       transition-colors focus-visible:outline-none focus-visible:ring-2 
-                       focus-visible:ring-ring focus-visible:ring-offset-1">
-                            <LogOut className="w-4 h-4" />
+                            type="button"
+                            onClick={
+                                onLogout ??
+                                (() => console.warn("Logout handler missing"))
+                            }
+                            className="
+          flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm
+          text-muted-foreground
+          hover:bg-destructive/10 hover:text-destructive
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
+          transition-colors
+        ">
+                            <LogOut className="h-4 w-4" />
                             <span>Logout</span>
                         </button>
                     </div>

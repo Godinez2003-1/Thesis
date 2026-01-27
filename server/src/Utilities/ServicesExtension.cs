@@ -13,6 +13,8 @@ using src.Repositories;
 using src.Repositories.Interfaces;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace src.Utilities
 {
@@ -84,13 +86,14 @@ namespace src.Utilities
         public static IServiceCollection JwtConfiguration(this IServiceCollection services, IConfiguration configuration)
         {
             var key = configuration["JWT:Key"] ?? throw new Exception("Key not found");
-            var keyBytes = Encoding.UTF8.GetBytes(key); // Use a secure key
+            var keyBytes = Encoding.UTF8.GetBytes(key);
 
             services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            }).AddJwtBearer(options =>
+            })
+            .AddJwtBearer(options =>
             {
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
@@ -98,19 +101,20 @@ namespace src.Utilities
                     ValidateAudience = false,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    ValidIssuer = "YourIssuer",
-                    ValidAudience = "YourAudience",
                     IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+
+                    NameClaimType = ClaimTypes.Name,
+                    RoleClaimType = ClaimTypes.Role
                 };
 
-                // Allow reading token from HttpOnly cookie
+
                 options.Events = new JwtBearerEvents
                 {
                     OnMessageReceived = context =>
                     {
-                        if (context.Request.Cookies.ContainsKey("jwt"))
+                        if (context.Request.Cookies.ContainsKey("AuthToken")) // MUST match the cookie name
                         {
-                            context.Token = context.Request.Cookies["jwt"];
+                            context.Token = context.Request.Cookies["AuthToken"];
                         }
                         return Task.CompletedTask;
                     }
@@ -120,10 +124,11 @@ namespace src.Utilities
             return services;
         }
 
+
         public static IServiceCollection AddSingletonServices(this IServiceCollection services)
         {
             services.AddSingleton<JWTProvider>();
-            services.AddSingleton<HttpOnlyCookieProvider>();
+            services.AddSingleton<CookieProvider>();
             return services;
         }
     }

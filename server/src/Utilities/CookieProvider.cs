@@ -5,10 +5,11 @@ using System.Threading.Tasks;
 
 namespace src.Utilities
 {
-    public class HttpOnlyCookieProvider
+    public class CookieProvider
     {
+        readonly string CookieName = "AuthToken";
         readonly IHttpContextAccessor _httpContextAccessor;
-        public HttpOnlyCookieProvider(IHttpContextAccessor httpContextAccessor)
+        public CookieProvider(IHttpContextAccessor httpContextAccessor)
         {
             _httpContextAccessor = httpContextAccessor;
         }
@@ -18,11 +19,16 @@ namespace src.Utilities
             var cookieOptions = new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Strict,
+                Secure = false,
+                SameSite = SameSiteMode.Lax,
                 Expires = DateTime.UtcNow.AddHours(expiresInHours)
             };
-            _httpContextAccessor.HttpContext?.Response.Cookies.Append("AuthToken", token, cookieOptions);
+            _httpContextAccessor.HttpContext?.Response.Cookies.Append(CookieName, token, cookieOptions);
+        }
+
+        public string? GetTokenCookie()
+        {
+            return _httpContextAccessor.HttpContext?.Request.Cookies[CookieName];
         }
 
         public void RemoveTokenCookie()

@@ -17,15 +17,17 @@ namespace src.Utilities
             _configuration = configuration;
         }
 
-        public string GenerateJwtToken(string userId, string username, string email)
+        public string GenerateJwtToken(string userId, string username, string email, string role)
         {
             var key = _configuration["JWT:Key"] ?? throw new Exception("Key not found");
             var keyBytes = Encoding.UTF8.GetBytes(key);
+
             var claims = new[]
             {
-                new Claim(JwtRegisteredClaimNames.Sub, userId),      // User ID
-                new Claim(JwtRegisteredClaimNames.UniqueName, username), // Username
-                new Claim(JwtRegisteredClaimNames.Email, email),    // Email
+                new Claim(ClaimTypes.NameIdentifier, userId), // maps to User.FindFirst(ClaimTypes.NameIdentifier)
+                new Claim(ClaimTypes.Name, username),         // maps to User.Identity.Name
+                new Claim(ClaimTypes.Email, email),          // maps to User.FindFirst(ClaimTypes.Email)
+                new Claim(ClaimTypes.Role, role),            // maps to User.IsInRole(role)
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 

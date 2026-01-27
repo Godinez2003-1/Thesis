@@ -26,7 +26,7 @@ namespace src.Repositories
             int year = today.Year;
 
             var staffsRestDays = _context.Staffs
-                .Where(s => s.Status == Status.Available && s.Role == Role.Staff)
+                .Where(s => s.Status == Status.Available && s.Role == Role.Staff && s.Assigned == false)
                 .ToList();
 
             var random = new Random();
@@ -37,12 +37,12 @@ namespace src.Repositories
 
                 int startDay = today.Day;
 
-                int firstDay = random.Next(startDay, daysInMonth + 1);
+                int firstDay = random.Next(startDay + 1, daysInMonth + 1);
 
                 int secondDay;
                 do
                 {
-                    secondDay = random.Next(startDay, daysInMonth + 1);
+                    secondDay = random.Next(startDay + 1, daysInMonth + 1);
                 } while (secondDay == firstDay);
 
                 staff.FirstRestDay = new DateTime(year, month, firstDay);

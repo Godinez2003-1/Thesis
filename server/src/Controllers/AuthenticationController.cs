@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using src.Dtos;
 using src.Dtos.Responses;
@@ -26,5 +29,23 @@ namespace src.Controllers
             await _authenticationHelper.LoginASync(dto);
             return Ok(ApiResponseDto.Success("Login successful"));
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Get()
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value; // user ID
+            var username = User.Identity?.Name;                            // username
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;           // email
+            var role = User.FindFirst(ClaimTypes.Role)?.Value;             // role
+
+            return Ok(ApiResponseDto.Success("test", new
+            {
+                userId,
+                username,
+                email,
+                role
+            }));
+        }
+
     }
 }

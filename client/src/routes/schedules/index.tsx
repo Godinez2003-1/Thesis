@@ -82,6 +82,7 @@ const CalendarWeekView = () => {
                 queryKey: ["schedules", formattedDate],
             })
             queryClient.invalidateQueries({queryKey: ["unassigned", "count"]})
+            queryClient.invalidateQueries({queryKey: ["staffRestDays"]})
             toast.success("Auto assign successfully", {
                 description: "The schedule has been auto assigned",
             })
@@ -100,7 +101,7 @@ const CalendarWeekView = () => {
                 acc[item.stationName].push(item)
                 return acc
             },
-            {}
+            {},
         )
 
         return Object.entries(map)
@@ -147,11 +148,11 @@ const CalendarWeekView = () => {
 
     /* -------------------- MONTH / YEAR -------------------- */
     const months = Array.from({length: 12}, (_, i) =>
-        new Date(0, i).toLocaleString("default", {month: "long"})
+        new Date(0, i).toLocaleString("default", {month: "long"}),
     )
     const years = Array.from(
         {length: 2},
-        (_, i) => new Date().getFullYear() + i
+        (_, i) => new Date().getFullYear() + i,
     )
 
     const handleAutoAssignWeek = async () => {
@@ -293,11 +294,21 @@ const CalendarWeekView = () => {
                                     </span>
 
                                     <div className="absolute top-full mt-1 right-0 hidden group-hover:block bg-white border border-gray-300 shadow-lg rounded p-2 text-xs text-black z-50 w-max min-w-25">
-                                        {restingStaff?.map((s) => (
-                                            <div key={s.staffId}>
-                                                {s.fullName}
-                                            </div>
-                                        ))}
+                                        <div className="pb-2 font-bold">
+                                            Day off
+                                        </div>
+                                        {restingStaff?.map((s, index) => {
+                                            return (
+                                                <>
+                                                    <div
+                                                        key={s.staffId}
+                                                        className="text-justify text-md">
+                                                        {index + 1}.{" "}
+                                                        {s.fullName}
+                                                    </div>
+                                                </>
+                                            )
+                                        })}
                                     </div>
                                 </div>
                             )}
@@ -379,17 +390,17 @@ const CalendarWeekView = () => {
                                                 </td>
                                                 <td className="p-2 border">
                                                     {formatTime24to12(
-                                                        s.timeOut
+                                                        s.timeOut,
                                                     )}
                                                 </td>
                                                 <td className="p-2 border">
                                                     {formatTime24to12(
-                                                        s.breakStart
+                                                        s.breakStart,
                                                     )}
                                                 </td>
                                                 <td className="p-2 border">
                                                     {formatTime24to12(
-                                                        s.breakEnd
+                                                        s.breakEnd,
                                                     )}
                                                 </td>
                                                 <td className="p-2 border">
@@ -404,13 +415,13 @@ const CalendarWeekView = () => {
                                                         size="icon"
                                                         onClick={() => {
                                                             setEditStaffScheduleId(
-                                                                s.staffId
+                                                                s.staffId,
                                                             )
                                                             setEditStaffFullName(
-                                                                s.fullName
+                                                                s.fullName,
                                                             )
                                                             setScheduleId(
-                                                                s.scheduleId
+                                                                s.scheduleId,
                                                             )
                                                         }}>
                                                         <Pencil className="w-4 h-4" />
@@ -419,7 +430,7 @@ const CalendarWeekView = () => {
                                             </tr>
                                         ))}
                                     </Fragment>
-                                )
+                                ),
                             )}
                         </tbody>
                     </table>

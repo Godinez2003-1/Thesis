@@ -9,5 +9,6 @@ namespace src.Helpers.Interfaces
     public interface IAuthenticationHelper
     {
         Task LoginASync(LoginDto dto);
+        string Get();
     }
 }

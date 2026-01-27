@@ -15,12 +15,12 @@ namespace src.Helpers
     public class AuthenticationHelper : BaseHelper, IAuthenticationHelper
     {
         readonly JWTProvider _jwtProvider;
-        readonly HttpOnlyCookieProvider _httpOnlyCookieProvider;
+        readonly CookieProvider _cookieProvider;
         readonly IAuthenticationRepository _authenticationRepository;
-        public AuthenticationHelper(IMapper mapper, JWTProvider jwtProvider, HttpOnlyCookieProvider httpOnlyCookieProvider, IAuthenticationRepository authenticationRepository) : base(mapper)
+        public AuthenticationHelper(IMapper mapper, JWTProvider jwtProvider, CookieProvider cookieProvider, IAuthenticationRepository authenticationRepository) : base(mapper)
         {
             _jwtProvider = jwtProvider;
-            _httpOnlyCookieProvider = httpOnlyCookieProvider;
+            _cookieProvider = cookieProvider;
             _authenticationRepository = authenticationRepository;
         }
 
@@ -33,9 +33,14 @@ namespace src.Helpers
             var isPasswordValid = staff.Password == dto.Password;
             if (isPasswordValid == false) throw new Exception("Invalid username or password");
 
-            var token = _jwtProvider.GenerateJwtToken(staff.StaffId.ToString(), staff.Username, staff.Email);
+            var token = _jwtProvider.GenerateJwtToken(staff.StaffId.ToString(), staff.Username, staff.Email, staff.Role.ToString());
 
-            _httpOnlyCookieProvider.SetTokenCookie(token);
+            _cookieProvider.SetTokenCookie(token);
+        }
+
+        public string Get()
+        {
+            return _cookieProvider.GetTokenCookie();
         }
     }
 }
