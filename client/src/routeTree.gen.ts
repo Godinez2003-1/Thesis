@@ -9,12 +9,28 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ManagerRouteRouteImport } from './routes/manager/route'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as StationsIndexRouteImport } from './routes/stations/index'
 import { Route as StaffsIndexRouteImport } from './routes/staffs/index'
 import { Route as ShiftsIndexRouteImport } from './routes/shifts/index'
 import { Route as SchedulesIndexRouteImport } from './routes/schedules/index'
 import { Route as ProfileIndexRouteImport } from './routes/profile/index'
+import { Route as ManagerStationsIndexRouteImport } from './routes/manager/stations/index'
+import { Route as ManagerStaffsIndexRouteImport } from './routes/manager/staffs/index'
+import { Route as ManagerShiftsIndexRouteImport } from './routes/manager/shifts/index'
+import { Route as ManagerSchedulesIndexRouteImport } from './routes/manager/schedules/index'
 
+const ManagerRouteRoute = ManagerRouteRouteImport.update({
+  id: '/manager',
+  path: '/manager',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StationsIndexRoute = StationsIndexRouteImport.update({
   id: '/stations/',
   path: '/stations/',
@@ -40,44 +56,112 @@ const ProfileIndexRoute = ProfileIndexRouteImport.update({
   path: '/profile/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ManagerStationsIndexRoute = ManagerStationsIndexRouteImport.update({
+  id: '/stations/',
+  path: '/stations/',
+  getParentRoute: () => ManagerRouteRoute,
+} as any)
+const ManagerStaffsIndexRoute = ManagerStaffsIndexRouteImport.update({
+  id: '/staffs/',
+  path: '/staffs/',
+  getParentRoute: () => ManagerRouteRoute,
+} as any)
+const ManagerShiftsIndexRoute = ManagerShiftsIndexRouteImport.update({
+  id: '/shifts/',
+  path: '/shifts/',
+  getParentRoute: () => ManagerRouteRoute,
+} as any)
+const ManagerSchedulesIndexRoute = ManagerSchedulesIndexRouteImport.update({
+  id: '/schedules/',
+  path: '/schedules/',
+  getParentRoute: () => ManagerRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof IndexRoute
+  '/manager': typeof ManagerRouteRouteWithChildren
   '/profile': typeof ProfileIndexRoute
   '/schedules': typeof SchedulesIndexRoute
   '/shifts': typeof ShiftsIndexRoute
   '/staffs': typeof StaffsIndexRoute
   '/stations': typeof StationsIndexRoute
+  '/manager/schedules': typeof ManagerSchedulesIndexRoute
+  '/manager/shifts': typeof ManagerShiftsIndexRoute
+  '/manager/staffs': typeof ManagerStaffsIndexRoute
+  '/manager/stations': typeof ManagerStationsIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
+  '/manager': typeof ManagerRouteRouteWithChildren
   '/profile': typeof ProfileIndexRoute
   '/schedules': typeof SchedulesIndexRoute
   '/shifts': typeof ShiftsIndexRoute
   '/staffs': typeof StaffsIndexRoute
   '/stations': typeof StationsIndexRoute
+  '/manager/schedules': typeof ManagerSchedulesIndexRoute
+  '/manager/shifts': typeof ManagerShiftsIndexRoute
+  '/manager/staffs': typeof ManagerStaffsIndexRoute
+  '/manager/stations': typeof ManagerStationsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/manager': typeof ManagerRouteRouteWithChildren
   '/profile/': typeof ProfileIndexRoute
   '/schedules/': typeof SchedulesIndexRoute
   '/shifts/': typeof ShiftsIndexRoute
   '/staffs/': typeof StaffsIndexRoute
   '/stations/': typeof StationsIndexRoute
+  '/manager/schedules/': typeof ManagerSchedulesIndexRoute
+  '/manager/shifts/': typeof ManagerShiftsIndexRoute
+  '/manager/staffs/': typeof ManagerStaffsIndexRoute
+  '/manager/stations/': typeof ManagerStationsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/profile' | '/schedules' | '/shifts' | '/staffs' | '/stations'
+  fullPaths:
+    | '/'
+    | '/manager'
+    | '/profile'
+    | '/schedules'
+    | '/shifts'
+    | '/staffs'
+    | '/stations'
+    | '/manager/schedules'
+    | '/manager/shifts'
+    | '/manager/staffs'
+    | '/manager/stations'
   fileRoutesByTo: FileRoutesByTo
-  to: '/profile' | '/schedules' | '/shifts' | '/staffs' | '/stations'
+  to:
+    | '/'
+    | '/manager'
+    | '/profile'
+    | '/schedules'
+    | '/shifts'
+    | '/staffs'
+    | '/stations'
+    | '/manager/schedules'
+    | '/manager/shifts'
+    | '/manager/staffs'
+    | '/manager/stations'
   id:
     | '__root__'
+    | '/'
+    | '/manager'
     | '/profile/'
     | '/schedules/'
     | '/shifts/'
     | '/staffs/'
     | '/stations/'
+    | '/manager/schedules/'
+    | '/manager/shifts/'
+    | '/manager/staffs/'
+    | '/manager/stations/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
+  ManagerRouteRoute: typeof ManagerRouteRouteWithChildren
   ProfileIndexRoute: typeof ProfileIndexRoute
   SchedulesIndexRoute: typeof SchedulesIndexRoute
   ShiftsIndexRoute: typeof ShiftsIndexRoute
@@ -87,6 +171,20 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/manager': {
+      id: '/manager'
+      path: '/manager'
+      fullPath: '/manager'
+      preLoaderRoute: typeof ManagerRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stations/': {
       id: '/stations/'
       path: '/stations'
@@ -122,10 +220,58 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/manager/stations/': {
+      id: '/manager/stations/'
+      path: '/stations'
+      fullPath: '/manager/stations'
+      preLoaderRoute: typeof ManagerStationsIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
+    '/manager/staffs/': {
+      id: '/manager/staffs/'
+      path: '/staffs'
+      fullPath: '/manager/staffs'
+      preLoaderRoute: typeof ManagerStaffsIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
+    '/manager/shifts/': {
+      id: '/manager/shifts/'
+      path: '/shifts'
+      fullPath: '/manager/shifts'
+      preLoaderRoute: typeof ManagerShiftsIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
+    '/manager/schedules/': {
+      id: '/manager/schedules/'
+      path: '/schedules'
+      fullPath: '/manager/schedules'
+      preLoaderRoute: typeof ManagerSchedulesIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
   }
 }
 
+interface ManagerRouteRouteChildren {
+  ManagerSchedulesIndexRoute: typeof ManagerSchedulesIndexRoute
+  ManagerShiftsIndexRoute: typeof ManagerShiftsIndexRoute
+  ManagerStaffsIndexRoute: typeof ManagerStaffsIndexRoute
+  ManagerStationsIndexRoute: typeof ManagerStationsIndexRoute
+}
+
+const ManagerRouteRouteChildren: ManagerRouteRouteChildren = {
+  ManagerSchedulesIndexRoute: ManagerSchedulesIndexRoute,
+  ManagerShiftsIndexRoute: ManagerShiftsIndexRoute,
+  ManagerStaffsIndexRoute: ManagerStaffsIndexRoute,
+  ManagerStationsIndexRoute: ManagerStationsIndexRoute,
+}
+
+const ManagerRouteRouteWithChildren = ManagerRouteRoute._addFileChildren(
+  ManagerRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  ManagerRouteRoute: ManagerRouteRouteWithChildren,
   ProfileIndexRoute: ProfileIndexRoute,
   SchedulesIndexRoute: SchedulesIndexRoute,
   ShiftsIndexRoute: ShiftsIndexRoute,
