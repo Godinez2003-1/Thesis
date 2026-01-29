@@ -12,7 +12,6 @@ namespace src.Dtos
         public string? MiddleName { get; set; }
         public string LastName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
-        public Status Status { get; set; }
         public Role Role { get; set; }
     }
 }

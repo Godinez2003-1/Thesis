@@ -15,6 +15,8 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Identity;
+using src.Entities;
 
 namespace src.Utilities
 {
@@ -32,7 +34,8 @@ namespace src.Utilities
                 {
                     policy.WithOrigins(origin)
                         .AllowAnyHeader()
-                        .AllowAnyMethod();
+                        .AllowAnyMethod()
+                        .AllowCredentials();
                 });
             });
             return services;
@@ -131,5 +134,6 @@ namespace src.Utilities
             services.AddSingleton<CookieProvider>();
             return services;
         }
+
     }
 }

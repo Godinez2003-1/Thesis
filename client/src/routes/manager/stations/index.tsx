@@ -149,7 +149,7 @@ function RouteComponent() {
                                                     <DropdownMenuItem
                                                         onClick={() =>
                                                             setViewStation(
-                                                                s.stationId
+                                                                s.stationId,
                                                             )
                                                         }>
                                                         <Info
@@ -161,7 +161,7 @@ function RouteComponent() {
                                                     <DropdownMenuItem
                                                         onClick={() =>
                                                             setEditStation(
-                                                                s.stationId
+                                                                s.stationId,
                                                             )
                                                         }>
                                                         <Pencil
@@ -173,7 +173,7 @@ function RouteComponent() {
                                                     <DropdownMenuItem
                                                         onClick={() =>
                                                             onDeleteStation(
-                                                                s.stationId
+                                                                s.stationId,
                                                             )
                                                         }
                                                         className="text-destructive">
@@ -225,20 +225,6 @@ function RouteComponent() {
                         )}
                     </CardContent>
                 </Card>
-                {/* Legend */}
-                <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t">
-                    <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-1">
-                            <div className="w-2 h-2 rounded-full bg-accent" />
-                            <span>Active Station</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                            <div className="w-2 h-2 rounded-full bg-muted" />
-                            <span>Inactive Station</span>
-                        </div>
-                    </div>
-                    <span>{response?.data?.length || 0} total stations</span>
-                </div>
             </div>
 
             {editStation && (

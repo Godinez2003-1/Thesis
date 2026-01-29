@@ -1,4 +1,4 @@
-import React, {Fragment, useMemo, useState} from "react"
+import {Fragment, useMemo, useState} from "react"
 import {createFileRoute} from "@tanstack/react-router"
 import {useQuery, useQueryClient, useMutation} from "@tanstack/react-query"
 import {Button} from "@/components/ui/button"
@@ -14,7 +14,7 @@ import {
     autoAssignScheduleAsync,
 } from "@/services/schedule.service"
 import {
-    fetchStaffRestDays,
+    fetchStaffsRestDays,
     getUnassignedStaffCountAsync,
 } from "@/services/staff.service"
 import type {ScheduleProps} from "@/types/schedule.type"
@@ -69,8 +69,8 @@ const CalendarWeekView = () => {
     })
 
     const {data: staffRestDays} = useQuery({
-        queryKey: ["staffRestDays"],
-        queryFn: () => fetchStaffRestDays(),
+        queryKey: ["staffsRestDays"],
+        queryFn: () => fetchStaffsRestDays(),
     })
 
     /* -------------------- MUTATIONS -------------------- */
@@ -161,7 +161,7 @@ const CalendarWeekView = () => {
 
     /* -------------------- RENDER -------------------- */
     return (
-        <div className="py-4 px-10 bg-white shadow rounded w-screen">
+        <div className="py-4 px-10 bg-white w-screen">
             {/* HEADER */}
             <div className="flex justify-between items-start mb-4">
                 <div className="flex items-center space-x-2 font-semibold text-lg">
@@ -344,7 +344,7 @@ const CalendarWeekView = () => {
                 <div className="flex flex-col items-center justify-center py-20 text-gray-500">
                     <Coffee className="w-12 h-12 mb-4 animate-bounce text-accent" />
                     <p className="text-lg font-semibold">
-                        No schedules found for this week.
+                        No schedules found for this day.
                     </p>
                     <p className="text-sm">
                         You can auto-assign staff using the button above.

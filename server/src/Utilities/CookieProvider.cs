@@ -26,14 +26,9 @@ namespace src.Utilities
             _httpContextAccessor.HttpContext?.Response.Cookies.Append(CookieName, token, cookieOptions);
         }
 
-        public string? GetTokenCookie()
+        public void DeleteTokenCookie()
         {
-            return _httpContextAccessor.HttpContext?.Request.Cookies[CookieName];
-        }
-
-        public void RemoveTokenCookie()
-        {
-            _httpContextAccessor.HttpContext?.Response.Cookies.Delete("jwt");
+            _httpContextAccessor.HttpContext?.Response.Cookies.Delete(CookieName);
         }
     }
 }

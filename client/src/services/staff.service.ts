@@ -15,7 +15,7 @@ const baseUrl = import.meta.env.VITE_API_URL
 
 export async function fetchAllStaffAsync(
     page: number,
-    pageSize: number = 10
+    pageSize: number = 10,
 ): Promise<ApiResponseWithCount<StaffProps[]>> {
     try {
         const {
@@ -35,7 +35,7 @@ export async function fetchAllStaffAsync(
 }
 
 export async function fetchStaffByIdAsync(
-    staffId: string
+    staffId: string,
 ): Promise<ApiResponse<StaffProps>> {
     try {
         const {
@@ -50,7 +50,7 @@ export async function fetchStaffByIdAsync(
 
 type CreateStaffWithStations = CreateStaffInfer & {stationIds: string[]}
 export async function addStaffAsync(
-    data: CreateStaffWithStations
+    data: CreateStaffWithStations,
 ): Promise<ApiResponseWithoutData> {
     console.log(data)
     try {
@@ -66,7 +66,7 @@ export async function addStaffAsync(
 }
 type EditStaffWithStations = StaffProps & {stationIds: string[]}
 export async function editStaffAsync(
-    payload: EditStaffWithStations
+    payload: EditStaffWithStations,
 ): Promise<ApiResponseWithoutData> {
     const {staffId, ...data} = payload
     try {
@@ -81,7 +81,7 @@ export async function editStaffAsync(
 }
 
 export async function deleteStaffByIdAsync(
-    staffId: string
+    staffId: string,
 ): Promise<ApiResponseWithoutData> {
     try {
         const {
@@ -109,7 +109,7 @@ export async function fetchAllUnassignedStaff(): Promise<
 }
 
 export async function fetchAllAssignedStaffByStationId(
-    stationId: string
+    stationId: string,
 ): Promise<ApiResponseWithoutData> {
     try {
         const {
@@ -123,14 +123,14 @@ export async function fetchAllAssignedStaffByStationId(
 }
 
 export async function assignStaffAsync(
-    payload: StaffAssignmentProps
+    payload: StaffAssignmentProps,
 ): Promise<ApiResponseWithoutData> {
     const {staffId, stationId} = payload
     try {
         const {
             data: {message, success},
         } = await axios.post(
-            `${baseUrl}/staff/assign?staffId=${staffId}&stationId=${stationId}`
+            `${baseUrl}/staff/assign?staffId=${staffId}&stationId=${stationId}`,
         )
         return {message, success}
     } catch (error) {
@@ -148,7 +148,7 @@ export async function assignStaffToAssigmentAsync(payload: {
         const {
             data: {success, message},
         } = await axios.post(
-            `${baseUrl}/staff/assign/assignment?staffId=${staffId}&assignmentId=${assignmentId}`
+            `${baseUrl}/staff/assign/assignment?staffId=${staffId}&assignmentId=${assignmentId}`,
         )
         return {success, message}
     } catch (error) {
@@ -158,13 +158,13 @@ export async function assignStaffToAssigmentAsync(payload: {
 }
 
 export async function fetchStaffAssignedToStationAsync(
-    staffId: string
+    staffId: string,
 ): Promise<ApiResponse<StationProps[]>> {
     try {
         const {
             data: {success, message, data},
         } = await axios.get(
-            `${baseUrl}/staff/assign/station?staffId=${staffId}`
+            `${baseUrl}/staff/assign/station?staffId=${staffId}`,
         )
         return {success, message, data}
     } catch (error) {
@@ -189,13 +189,13 @@ export async function getUnassignedStaffCountAsync(): Promise<
 
 export async function getStaffStationIdAsync(
     staffId: string,
-    stationId: string
+    stationId: string,
 ): Promise<ApiResponse<string>> {
     try {
         const {
             data: {success, message, data},
         } = await axios.get(
-            `${baseUrl}/staff/staffstationId?stationId=${stationId}&staffId=${staffId}`
+            `${baseUrl}/staff/staffstationId?stationId=${stationId}&staffId=${staffId}`,
         )
         console.log(data)
         return {success, message, data}
@@ -211,13 +211,27 @@ type RestDayProps = {
     firstRestDay: string
     secondRestDay: string
 }
-export async function fetchStaffRestDays(): Promise<
+export async function fetchStaffsRestDays(): Promise<
     ApiResponse<RestDayProps[]>
 > {
     try {
         const {
             data: {success, message, data},
         } = await axios.get(`${baseUrl}/staff/restdays`)
+        return {success, message, data}
+    } catch (error) {
+        console.log(error)
+        throw error
+    }
+}
+
+export async function fetchStaffRestDays(
+    staffId: string,
+): Promise<ApiResponse<RestDayProps>> {
+    try {
+        const {
+            data: {success, message, data},
+        } = await axios.get(`${baseUrl}/staff/restdays/${staffId}`)
         return {success, message, data}
     } catch (error) {
         console.log(error)

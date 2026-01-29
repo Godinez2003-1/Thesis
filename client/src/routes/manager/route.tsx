@@ -1,13 +1,69 @@
-import {createFileRoute, Outlet} from "@tanstack/react-router"
+import {AppSidebar} from "@/components/AppSidebar"
+import {SidebarProvider} from "@/components/ui/sidebar"
+import {getAuthenticatedUserAsync} from "@/services/authentication.service"
+import type {RouteProps} from "@/types/route.type"
+import {
+    createFileRoute,
+    Outlet,
+    redirect,
+    useLoaderData,
+    useLocation,
+} from "@tanstack/react-router"
+import {Calendar, Timer, User, Workflow} from "lucide-react"
+import React from "react"
 
 export const Route = createFileRoute("/manager")({
-    component: RouteComponent,
+    component: RootComponent,
+    loader: async () => {
+        const {data} = await getAuthenticatedUserAsync()
+        if (!data.userId) throw redirect({to: "/"})
+        if (data.role.toLowerCase() !== "manager")
+            throw redirect({to: "/staff/schedules"})
+        return data
+    },
 })
 
-function RouteComponent() {
+function RootComponent() {
+    const user = useLoaderData({from: "/manager"})
+    const location = useLocation()
+    const routes: RouteProps[] = [
+        {
+            title: "Staffs",
+            to: "/manager/staffs",
+            icon: <User />,
+            isActive: true,
+        },
+        {
+            title: "Shifts",
+            to: "/manager/shifts",
+            icon: <Timer />,
+            isActive: false,
+        },
+        {
+            title: "Stations",
+            to: "/manager/stations",
+            icon: <Workflow />,
+            isActive: false,
+        },
+        {
+            title: "Schedules",
+            to: "/manager/schedules",
+            icon: <Calendar />,
+            isActive: false,
+        },
+    ]
+
+    const routesWithActive = routes.map((route) => ({
+        ...route,
+        isActive: location.pathname.startsWith(route.to),
+    }))
+
     return (
-        <div>
-            <Outlet />
-        </div>
+        <React.Fragment>
+            <SidebarProvider>
+                <AppSidebar routes={routesWithActive} user={user} />
+                <Outlet />
+            </SidebarProvider>
+        </React.Fragment>
     )
 }

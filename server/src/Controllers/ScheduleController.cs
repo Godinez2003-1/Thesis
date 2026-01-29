@@ -46,5 +46,12 @@ namespace src.Controllers
             await _helper.AutoAssignedSchedulesAsync();
             return StatusCode(201, ApiResponseDto.Success("Assigned successfuly"));
         }
+
+        [HttpGet("StationSchedule/{date}")]
+        public async Task<IActionResult> StationSchedule(DateTime date, Guid staffId)
+        {
+            var results = await _helper.GetSchedulesByStationAsync(staffId, date);
+            return Ok(ApiResponseDto.Success("Fetch successfully", results));
+        }
     }
 }

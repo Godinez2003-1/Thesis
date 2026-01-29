@@ -15,7 +15,6 @@ namespace src.Dtos.Responses
         public string Email { get; set; } = string.Empty;
         public string Username { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
-        public Status Status { get; set; }
         public Role Role { get; set; }
         public DateTime CreatedAt { get; set; }
     }

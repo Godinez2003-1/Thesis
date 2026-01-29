@@ -172,6 +172,9 @@ namespace src.Migrations
                     b.Property<DateTime>("FirstRestDay")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsSystemGenerated")
+                        .HasColumnType("bit");
+
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -191,9 +194,6 @@ namespace src.Migrations
 
                     b.Property<DateTime>("SecondRestDay")
                         .HasColumnType("datetime2");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
 
                     b.Property<string>("Username")
                         .IsRequired()

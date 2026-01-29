@@ -84,9 +84,16 @@ namespace src.Controllers
         }
 
         [HttpGet("restdays")]
-        public async Task<IActionResult> GetStaffRestDaysAsync()
+        public async Task<IActionResult> GetStaffsRestDaysAsync()
         {
-            var results = await _helper.GetStaffRestDaysAsync();
+            var results = await _helper.GetStaffsRestDaysAsync();
+            return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
+        }
+
+        [HttpGet("restdays/{staffId}")]
+        public async Task<IActionResult> GetStaffRestDaysAsync(Guid staffId)
+        {
+            var results = await _helper.GetStaffRestDaysAsync(staffId);
             return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
         }
     }

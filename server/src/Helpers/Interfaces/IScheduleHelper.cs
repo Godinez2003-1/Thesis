@@ -13,5 +13,6 @@ namespace src.Repositories.Interfaces
         Task<IEnumerable<ScheduleResponseDto>> GetSchedulesAsync();
         Task AutoAssignedSchedulesAsync();
         Task EditScheduleByIdAsync(Guid id, EditScheduleDto dto);
+        Task<IEnumerable<ScheduleResponseDto>> GetSchedulesByStationAsync(Guid staffId, DateTime date);
     }
 }

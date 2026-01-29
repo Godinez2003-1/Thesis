@@ -11,10 +11,21 @@ export async function showDeleteConfirmation() {
     })
 }
 
+export async function showLogoutConfirmation() {
+    return await Swal.fire({
+        icon: "warning",
+        title: "Are you sure you want to logout?",
+        text: "You will be logged out. You can log in again anytime.",
+        showCancelButton: true,
+        confirmButtonText: "Logout",
+        confirmButtonColor: "red",
+    })
+}
+
 export async function showSuccessDialog(
     title: string,
     text: string,
-    timer = 1000
+    timer = 1000,
 ) {
     return await Swal.fire({
         icon: "success",
@@ -29,7 +40,7 @@ export async function showSuccessDialog(
 export async function showErrorDialog(
     title: string,
     text: string,
-    timer = 1000
+    timer = 1000,
 ) {
     return await Swal.fire({
         icon: "error",

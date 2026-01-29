@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using src.Dtos;
+using src.Dtos.Responses;
 using src.Entities;
 using src.Helpers.Interfaces;
 using src.Repositories.Interfaces;
@@ -26,21 +27,43 @@ namespace src.Helpers
 
         public async Task LoginASync(LoginDto dto)
         {
-            var hasher = new PasswordHasher<Staff>();
             var staff = await _authenticationRepository.GetUserByUsername(dto) ?? throw new Exception("Invalid username or password");
-
-            // var isPasswordValid = hasher.VerifyHashedPassword(staff, staff.Password, dto.Password) != PasswordVerificationResult.Failed;
-            var isPasswordValid = staff.Password == dto.Password;
+            bool isPasswordValid;
+            if (!staff.IsSystemGenerated)
+            {
+                var passwordHasher = new PasswordHasher<Staff>();
+                isPasswordValid = passwordHasher.VerifyHashedPassword(staff, staff.Password, dto.Password) == PasswordVerificationResult.Success;
+            }
+            else
+            {
+                isPasswordValid = staff.Password == dto.Password;
+            }
             if (isPasswordValid == false) throw new Exception("Invalid username or password");
 
             var token = _jwtProvider.GenerateJwtToken(staff.StaffId.ToString(), staff.Username, staff.Email, staff.Role.ToString());
-
             _cookieProvider.SetTokenCookie(token);
         }
 
-        public string Get()
+        public Task GetAuthenticatedUserAsync()
         {
-            return _cookieProvider.GetTokenCookie();
+            throw new NotImplementedException();
+        }
+
+        public void Logout()
+        {
+            _cookieProvider.DeleteTokenCookie();
+        }
+
+        public async Task ChangePasswordAsync(Guid id, ChangePasswordDto dto)
+        {
+            var passwordHasher = new PasswordHasher<Staff>();
+            var staff = await _authenticationRepository.GetUserByIdAsync(id) ?? throw new KeyNotFoundException("Staff not found");
+
+            if (staff.Password != dto.CurrentPassword) throw new Exception("Current password is incorrect");
+
+            var hashedPassword = passwordHasher.HashPassword(staff, dto.NewPassword);
+            staff.IsSystemGenerated = false;
+            await _authenticationRepository.ChangePasswordAsync(id, hashedPassword);
         }
     }
 }

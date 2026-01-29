@@ -2,7 +2,7 @@ import {useState} from "react"
 import {useMutation, useQueryClient} from "@tanstack/react-query"
 import {MoreHorizontal, Info, Pencil, Trash} from "lucide-react"
 
-import {Role, Status, type StaffProps} from "@/types/staff.type"
+import {Role, type StaffProps} from "@/types/staff.type"
 import {deleteStaffByIdAsync} from "@/services/staff.service"
 import {showDeleteConfirmation} from "@/utils/dialog.util"
 
@@ -18,7 +18,6 @@ import {
     TableRow,
 } from "../ui/table"
 import {Button} from "../ui/button"
-import {Badge} from "../ui/badge"
 
 import {
     DropdownMenu,
@@ -64,8 +63,6 @@ export default function StaffTable({
 
                 <TableBody>
                     {values.map((value) => {
-                        const isAvailable = value.status === Status.Available
-
                         return (
                             <TableRow
                                 key={value.staffId}
@@ -81,17 +78,6 @@ export default function StaffTable({
                                 </TableCell>
                                 <TableCell className="transition-colors">
                                     {value.email}
-                                </TableCell>
-
-                                <TableCell>
-                                    <Badge
-                                        className={`transition-colors ${
-                                            isAvailable
-                                                ? "bg-green-100 text-green-700 hover:bg-green-200"
-                                                : "bg-red-100 text-red-700 hover:bg-red-200"
-                                        }`}>
-                                        {Status[value.status]}
-                                    </Badge>
                                 </TableCell>
 
                                 <TableCell className="hover:text-accent transition-colors">
@@ -117,7 +103,7 @@ export default function StaffTable({
                                             <DropdownMenuItem
                                                 onClick={() =>
                                                     setViewStaffId(
-                                                        value.staffId
+                                                        value.staffId,
                                                     )
                                                 }
                                                 className="group cursor-pointer transition-colors hover:bg-accent hover:text-background focus:bg-accent focus:text-background">
@@ -129,7 +115,7 @@ export default function StaffTable({
                                             <DropdownMenuItem
                                                 onClick={() =>
                                                     setEditStaffId(
-                                                        value.staffId
+                                                        value.staffId,
                                                     )
                                                 }
                                                 className="group cursor-pointer transition-colors hover:bg-accent hover:text-background focus:bg-accent focus:text-background">
@@ -146,7 +132,7 @@ export default function StaffTable({
                                                         await showDeleteConfirmation()
                                                     if (!res.isConfirmed) return
                                                     await mutateAsync(
-                                                        value.staffId
+                                                        value.staffId,
                                                     )
                                                 }}
                                                 className="group cursor-pointer transition-colors text-red-600 hover:bg-red-50 hover:text-red-700 focus:bg-red-50 focus:text-red-700">

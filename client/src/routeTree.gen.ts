@@ -9,18 +9,23 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as StaffRouteRouteImport } from './routes/staff/route'
 import { Route as ManagerRouteRouteImport } from './routes/manager/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as StationsIndexRouteImport } from './routes/stations/index'
-import { Route as StaffsIndexRouteImport } from './routes/staffs/index'
-import { Route as ShiftsIndexRouteImport } from './routes/shifts/index'
-import { Route as SchedulesIndexRouteImport } from './routes/schedules/index'
-import { Route as ProfileIndexRouteImport } from './routes/profile/index'
+import { Route as StaffStationsIndexRouteImport } from './routes/staff/stations/index'
+import { Route as StaffSchedulesIndexRouteImport } from './routes/staff/schedules/index'
 import { Route as ManagerStationsIndexRouteImport } from './routes/manager/stations/index'
 import { Route as ManagerStaffsIndexRouteImport } from './routes/manager/staffs/index'
 import { Route as ManagerShiftsIndexRouteImport } from './routes/manager/shifts/index'
 import { Route as ManagerSchedulesIndexRouteImport } from './routes/manager/schedules/index'
+import { Route as StaffProfileUserIdRouteImport } from './routes/staff/profile/$userId'
+import { Route as ManagerProfileUserIdRouteImport } from './routes/manager/profile/$userId'
 
+const StaffRouteRoute = StaffRouteRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ManagerRouteRoute = ManagerRouteRouteImport.update({
   id: '/manager',
   path: '/manager',
@@ -31,30 +36,15 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StationsIndexRoute = StationsIndexRouteImport.update({
+const StaffStationsIndexRoute = StaffStationsIndexRouteImport.update({
   id: '/stations/',
   path: '/stations/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => StaffRouteRoute,
 } as any)
-const StaffsIndexRoute = StaffsIndexRouteImport.update({
-  id: '/staffs/',
-  path: '/staffs/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShiftsIndexRoute = ShiftsIndexRouteImport.update({
-  id: '/shifts/',
-  path: '/shifts/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SchedulesIndexRoute = SchedulesIndexRouteImport.update({
+const StaffSchedulesIndexRoute = StaffSchedulesIndexRouteImport.update({
   id: '/schedules/',
   path: '/schedules/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProfileIndexRoute = ProfileIndexRouteImport.update({
-  id: '/profile/',
-  path: '/profile/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => StaffRouteRoute,
 } as any)
 const ManagerStationsIndexRoute = ManagerStationsIndexRouteImport.update({
   id: '/stations/',
@@ -76,101 +66,114 @@ const ManagerSchedulesIndexRoute = ManagerSchedulesIndexRouteImport.update({
   path: '/schedules/',
   getParentRoute: () => ManagerRouteRoute,
 } as any)
+const StaffProfileUserIdRoute = StaffProfileUserIdRouteImport.update({
+  id: '/profile/$userId',
+  path: '/profile/$userId',
+  getParentRoute: () => StaffRouteRoute,
+} as any)
+const ManagerProfileUserIdRoute = ManagerProfileUserIdRouteImport.update({
+  id: '/profile/$userId',
+  path: '/profile/$userId',
+  getParentRoute: () => ManagerRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/manager': typeof ManagerRouteRouteWithChildren
-  '/profile': typeof ProfileIndexRoute
-  '/schedules': typeof SchedulesIndexRoute
-  '/shifts': typeof ShiftsIndexRoute
-  '/staffs': typeof StaffsIndexRoute
-  '/stations': typeof StationsIndexRoute
+  '/staff': typeof StaffRouteRouteWithChildren
+  '/manager/profile/$userId': typeof ManagerProfileUserIdRoute
+  '/staff/profile/$userId': typeof StaffProfileUserIdRoute
   '/manager/schedules': typeof ManagerSchedulesIndexRoute
   '/manager/shifts': typeof ManagerShiftsIndexRoute
   '/manager/staffs': typeof ManagerStaffsIndexRoute
   '/manager/stations': typeof ManagerStationsIndexRoute
+  '/staff/schedules': typeof StaffSchedulesIndexRoute
+  '/staff/stations': typeof StaffStationsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/manager': typeof ManagerRouteRouteWithChildren
-  '/profile': typeof ProfileIndexRoute
-  '/schedules': typeof SchedulesIndexRoute
-  '/shifts': typeof ShiftsIndexRoute
-  '/staffs': typeof StaffsIndexRoute
-  '/stations': typeof StationsIndexRoute
+  '/staff': typeof StaffRouteRouteWithChildren
+  '/manager/profile/$userId': typeof ManagerProfileUserIdRoute
+  '/staff/profile/$userId': typeof StaffProfileUserIdRoute
   '/manager/schedules': typeof ManagerSchedulesIndexRoute
   '/manager/shifts': typeof ManagerShiftsIndexRoute
   '/manager/staffs': typeof ManagerStaffsIndexRoute
   '/manager/stations': typeof ManagerStationsIndexRoute
+  '/staff/schedules': typeof StaffSchedulesIndexRoute
+  '/staff/stations': typeof StaffStationsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/manager': typeof ManagerRouteRouteWithChildren
-  '/profile/': typeof ProfileIndexRoute
-  '/schedules/': typeof SchedulesIndexRoute
-  '/shifts/': typeof ShiftsIndexRoute
-  '/staffs/': typeof StaffsIndexRoute
-  '/stations/': typeof StationsIndexRoute
+  '/staff': typeof StaffRouteRouteWithChildren
+  '/manager/profile/$userId': typeof ManagerProfileUserIdRoute
+  '/staff/profile/$userId': typeof StaffProfileUserIdRoute
   '/manager/schedules/': typeof ManagerSchedulesIndexRoute
   '/manager/shifts/': typeof ManagerShiftsIndexRoute
   '/manager/staffs/': typeof ManagerStaffsIndexRoute
   '/manager/stations/': typeof ManagerStationsIndexRoute
+  '/staff/schedules/': typeof StaffSchedulesIndexRoute
+  '/staff/stations/': typeof StaffStationsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/manager'
-    | '/profile'
-    | '/schedules'
-    | '/shifts'
-    | '/staffs'
-    | '/stations'
+    | '/staff'
+    | '/manager/profile/$userId'
+    | '/staff/profile/$userId'
     | '/manager/schedules'
     | '/manager/shifts'
     | '/manager/staffs'
     | '/manager/stations'
+    | '/staff/schedules'
+    | '/staff/stations'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/manager'
-    | '/profile'
-    | '/schedules'
-    | '/shifts'
-    | '/staffs'
-    | '/stations'
+    | '/staff'
+    | '/manager/profile/$userId'
+    | '/staff/profile/$userId'
     | '/manager/schedules'
     | '/manager/shifts'
     | '/manager/staffs'
     | '/manager/stations'
+    | '/staff/schedules'
+    | '/staff/stations'
   id:
     | '__root__'
     | '/'
     | '/manager'
-    | '/profile/'
-    | '/schedules/'
-    | '/shifts/'
-    | '/staffs/'
-    | '/stations/'
+    | '/staff'
+    | '/manager/profile/$userId'
+    | '/staff/profile/$userId'
     | '/manager/schedules/'
     | '/manager/shifts/'
     | '/manager/staffs/'
     | '/manager/stations/'
+    | '/staff/schedules/'
+    | '/staff/stations/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ManagerRouteRoute: typeof ManagerRouteRouteWithChildren
-  ProfileIndexRoute: typeof ProfileIndexRoute
-  SchedulesIndexRoute: typeof SchedulesIndexRoute
-  ShiftsIndexRoute: typeof ShiftsIndexRoute
-  StaffsIndexRoute: typeof StaffsIndexRoute
-  StationsIndexRoute: typeof StationsIndexRoute
+  StaffRouteRoute: typeof StaffRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/staff': {
+      id: '/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof StaffRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/manager': {
       id: '/manager'
       path: '/manager'
@@ -185,40 +188,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/stations/': {
-      id: '/stations/'
+    '/staff/stations/': {
+      id: '/staff/stations/'
       path: '/stations'
-      fullPath: '/stations'
-      preLoaderRoute: typeof StationsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/staff/stations'
+      preLoaderRoute: typeof StaffStationsIndexRouteImport
+      parentRoute: typeof StaffRouteRoute
     }
-    '/staffs/': {
-      id: '/staffs/'
-      path: '/staffs'
-      fullPath: '/staffs'
-      preLoaderRoute: typeof StaffsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shifts/': {
-      id: '/shifts/'
-      path: '/shifts'
-      fullPath: '/shifts'
-      preLoaderRoute: typeof ShiftsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/schedules/': {
-      id: '/schedules/'
+    '/staff/schedules/': {
+      id: '/staff/schedules/'
       path: '/schedules'
-      fullPath: '/schedules'
-      preLoaderRoute: typeof SchedulesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/profile/': {
-      id: '/profile/'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof ProfileIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/staff/schedules'
+      preLoaderRoute: typeof StaffSchedulesIndexRouteImport
+      parentRoute: typeof StaffRouteRoute
     }
     '/manager/stations/': {
       id: '/manager/stations/'
@@ -248,10 +230,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManagerSchedulesIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
+    '/staff/profile/$userId': {
+      id: '/staff/profile/$userId'
+      path: '/profile/$userId'
+      fullPath: '/staff/profile/$userId'
+      preLoaderRoute: typeof StaffProfileUserIdRouteImport
+      parentRoute: typeof StaffRouteRoute
+    }
+    '/manager/profile/$userId': {
+      id: '/manager/profile/$userId'
+      path: '/profile/$userId'
+      fullPath: '/manager/profile/$userId'
+      preLoaderRoute: typeof ManagerProfileUserIdRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
   }
 }
 
 interface ManagerRouteRouteChildren {
+  ManagerProfileUserIdRoute: typeof ManagerProfileUserIdRoute
   ManagerSchedulesIndexRoute: typeof ManagerSchedulesIndexRoute
   ManagerShiftsIndexRoute: typeof ManagerShiftsIndexRoute
   ManagerStaffsIndexRoute: typeof ManagerStaffsIndexRoute
@@ -259,6 +256,7 @@ interface ManagerRouteRouteChildren {
 }
 
 const ManagerRouteRouteChildren: ManagerRouteRouteChildren = {
+  ManagerProfileUserIdRoute: ManagerProfileUserIdRoute,
   ManagerSchedulesIndexRoute: ManagerSchedulesIndexRoute,
   ManagerShiftsIndexRoute: ManagerShiftsIndexRoute,
   ManagerStaffsIndexRoute: ManagerStaffsIndexRoute,
@@ -269,14 +267,26 @@ const ManagerRouteRouteWithChildren = ManagerRouteRoute._addFileChildren(
   ManagerRouteRouteChildren,
 )
 
+interface StaffRouteRouteChildren {
+  StaffProfileUserIdRoute: typeof StaffProfileUserIdRoute
+  StaffSchedulesIndexRoute: typeof StaffSchedulesIndexRoute
+  StaffStationsIndexRoute: typeof StaffStationsIndexRoute
+}
+
+const StaffRouteRouteChildren: StaffRouteRouteChildren = {
+  StaffProfileUserIdRoute: StaffProfileUserIdRoute,
+  StaffSchedulesIndexRoute: StaffSchedulesIndexRoute,
+  StaffStationsIndexRoute: StaffStationsIndexRoute,
+}
+
+const StaffRouteRouteWithChildren = StaffRouteRoute._addFileChildren(
+  StaffRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ManagerRouteRoute: ManagerRouteRouteWithChildren,
-  ProfileIndexRoute: ProfileIndexRoute,
-  SchedulesIndexRoute: SchedulesIndexRoute,
-  ShiftsIndexRoute: ShiftsIndexRoute,
-  StaffsIndexRoute: StaffsIndexRoute,
-  StationsIndexRoute: StationsIndexRoute,
+  StaffRouteRoute: StaffRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

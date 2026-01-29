@@ -24,7 +24,7 @@ namespace src.Repositories
             var query = _context.Staffs.AsQueryable();
             var count = _context.Staffs.Count();
 
-            var staffs = await query.OrderByDescending(s => s.CreatedAt).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+            var staffs = await query.OrderByDescending(s => s.CreatedAt).Where(s => s.Role == Role.Staff).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
             return (staffs, count);
         }
 
@@ -99,7 +99,7 @@ namespace src.Repositories
 
         public async Task<int> GetUnAssignedCountAsync()
         {
-            return await _context.Staffs.Where(s => s.Assigned == false && s.Status == Status.Available && s.Role == Role.Staff).CountAsync();
+            return await _context.Staffs.Where(s => s.Assigned == false && s.Role == Role.Staff).CountAsync();
         }
 
         public Task<Guid> GetStaffStationIdAsync(Guid staffId, Guid stationId)
@@ -107,7 +107,7 @@ namespace src.Repositories
             return _context.StaffStations.Where(ss => ss.StaffId == staffId && ss.StationId == stationId).Select(ss => ss.StaffStationId).FirstOrDefaultAsync();
         }
 
-        public async Task<IEnumerable<StaffRestDayDto>> GetStaffRestDaysAsync()
+        public async Task<IEnumerable<StaffRestDayDto>> GetStaffsRestDaysAsync()
         {
             return await _context.Staffs.Select(s => new StaffRestDayDto()
             {
@@ -116,6 +116,17 @@ namespace src.Repositories
                 FirstRestDay = s.FirstRestDay,
                 SecondRestDay = s.SecondRestDay
             }).ToListAsync();
+        }
+
+        public async Task<StaffRestDayDto?> GetStaffRestDaysAsync(Guid staffId)
+        {
+            return await _context.Staffs.Where(s => s.StaffId == staffId).Select(s => new StaffRestDayDto()
+            {
+                Id = s.StaffId,
+                FullName = s.FirstName + " " + s.MiddleName + " " + s.LastName,
+                FirstRestDay = s.FirstRestDay,
+                SecondRestDay = s.SecondRestDay
+            }).FirstOrDefaultAsync();
         }
     }
 }

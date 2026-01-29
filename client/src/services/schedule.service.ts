@@ -5,7 +5,7 @@ import type {EditSchedulePayload, ScheduleProps} from "@/types/schedule.type"
 const baseUrl = import.meta.env.VITE_API_URL
 
 export async function fetchAllScheduleByDateAsync(
-    date: string
+    date: string,
 ): Promise<ApiResponse<ScheduleProps[]>> {
     try {
         const {
@@ -33,7 +33,7 @@ export async function autoAssignScheduleAsync(): Promise<ApiResponseWithoutData>
 
 type EditSchedulePayloadWithId = EditSchedulePayload & {scheduleId: string}
 export async function editScheduleByIdAsync(
-    payload: EditSchedulePayloadWithId
+    payload: EditSchedulePayloadWithId,
 ): Promise<ApiResponseWithoutData> {
     const {scheduleId, ...data} = payload
     try {
@@ -41,6 +41,26 @@ export async function editScheduleByIdAsync(
             data: {success, message},
         } = await axios.put(`${baseUrl}/schedule?id=${scheduleId}`, data)
         return {success, message}
+    } catch (error) {
+        console.log(error)
+        throw error
+    }
+}
+
+export async function fetchAllSchedulesByStationAsync({
+    date,
+    staffId,
+}: {
+    date: string
+    staffId: string
+}): Promise<ApiResponse<ScheduleProps[]>> {
+    try {
+        const {
+            data: {success, message, data},
+        } = await axios.get(
+            `${baseUrl}/Schedule/StationSchedule/${date}?staffId=${staffId}`,
+        )
+        return {success, message, data}
     } catch (error) {
         console.log(error)
         throw error

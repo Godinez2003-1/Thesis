@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using src.Data;
 using src.Dtos;
 using src.Entities;
+using src.Enums;
 using src.Repositories.Interfaces;
 
 namespace src.Repositories
@@ -16,6 +17,20 @@ namespace src.Repositories
         {
 
         }
+
+        public async Task ChangePasswordAsync(Guid id, string hashedPassword)
+        {
+            var staff = await _context.Staffs.FindAsync(id) ?? throw new KeyNotFoundException("Staff not found");
+
+            staff.Password = hashedPassword;
+            await _context.SaveChangesAsync();
+        }
+
+        public Task<Staff?> GetUserByIdAsync(Guid id)
+        {
+            return _context.Staffs.FirstOrDefaultAsync(s => s.StaffId == id);
+        }
+
         public async Task<Staff?> GetUserByUsername(LoginDto dto)
         {
             var staff = await _context.Staffs.FirstOrDefaultAsync(s => s.Username == dto.Username);

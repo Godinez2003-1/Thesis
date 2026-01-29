@@ -69,23 +69,5 @@ namespace src.Helpers
             if (!await _repository.ExistsAsync(id)) throw new KeyNotFoundException("Station not found");
             await _repository.DeleteAsync(id);
         }
-
-        // public async Task<PagedResultDto<StationAssignmentDto>> GetAllWithAssignmentsAsync(int page, int pageSize, Guid stationId)
-        // {
-        //     if (!await _repository.ExistsAsync(stationId)) throw new KeyNotFoundException("Station not found");
-
-        //     if (page <= 0) page = 1;
-        //     if (pageSize <= 10) pageSize = 10;
-
-        //     var (assignedStations, count) = await _repository.GetAllWithAssignmentsAsync(page, pageSize, stationId);
-
-        //     return new PagedResultDto<StationAssignmentDto>
-        //     {
-        //         Items = assignedStations,
-        //         Page = page,
-        //         PageSize = pageSize,
-        //         TotalCount = count
-        //     };
-        // }
     }
 }

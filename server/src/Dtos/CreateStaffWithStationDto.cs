@@ -13,7 +13,6 @@ namespace src.Dtos
         public string LastName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public List<Guid> StationIds { get; set; } = new();
-        public Status Status { get; set; }
         public Role Role { get; set; }
     }
 }

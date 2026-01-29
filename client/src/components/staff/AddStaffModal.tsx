@@ -35,7 +35,7 @@ import {zodResolver} from "@hookform/resolvers/zod"
 
 import {addStaffAsync} from "@/services/staff.service"
 import {fetchAllStationAsync} from "@/services/station.service"
-import {Status, Role} from "@/types/staff.type"
+import {Role} from "@/types/staff.type"
 import {CreateStaffSchema, type CreateStaffInfer} from "@/shemas/staff.schema"
 import {cn} from "@/lib/utils"
 import type {StationProps} from "@/types/station.type"
@@ -54,7 +54,7 @@ export function AddStaffModal() {
         setSelected((prev) =>
             prev.includes(value)
                 ? prev.filter((v) => v !== value)
-                : [...prev, value]
+                : [...prev, value],
         )
     }
 
@@ -123,10 +123,6 @@ export function AddStaffModal() {
         {name: "email", label: "Email"},
     ] as const
 
-    const statusOptions = Object.keys(Status)
-        .filter((k) => isNaN(Number(k)))
-        .map((key) => ({label: key, value: Status[key as keyof typeof Status]}))
-
     const roleOptions = Object.keys(Role)
         .filter((k) => isNaN(Number(k)))
         .map((key) => ({label: key, value: Role[key as keyof typeof Role]}))
@@ -190,8 +186,8 @@ export function AddStaffModal() {
                                                               stations?.data.find(
                                                                   (s) =>
                                                                       s.stationId ===
-                                                                      id
-                                                              )?.stationName
+                                                                      id,
+                                                              )?.stationName,
                                                       )
                                                       .join(", ")
                                                 : "Select stations"}
@@ -217,7 +213,7 @@ export function AddStaffModal() {
                                                             }
                                                             onSelect={() =>
                                                                 toggle(
-                                                                    station.stationId
+                                                                    station.stationId,
                                                                 )
                                                             }
                                                             className="group flex items-center justify-between px-3 py-2 rounded hover:bg-accent/10 cursor-pointer transition-colors">
@@ -226,10 +222,10 @@ export function AddStaffModal() {
                                                                     className={cn(
                                                                         "mr-2 h-4 w-4",
                                                                         selected.includes(
-                                                                            station.stationId
+                                                                            station.stationId,
                                                                         )
                                                                             ? "opacity-100"
-                                                                            : "opacity-0"
+                                                                            : "opacity-0",
                                                                     )}
                                                                 />
                                                                 {
@@ -237,10 +233,10 @@ export function AddStaffModal() {
                                                                 }
                                                             </div>
                                                             {selected.includes(
-                                                                station.stationId
+                                                                station.stationId,
                                                             )}
                                                         </CommandItem>
-                                                    )
+                                                    ),
                                                 )}
                                             </CommandGroup>
                                         </Command>
@@ -248,65 +244,6 @@ export function AddStaffModal() {
                                 </Popover>
                             </FormItem>
                         )}
-
-                        {/* Status Dropdown */}
-                        <FormField
-                            control={form.control}
-                            name="status"
-                            render={({field}) => (
-                                <FormItem>
-                                    <FormLabel>Status</FormLabel>
-                                    <Popover>
-                                        <PopoverTrigger asChild>
-                                            <Button
-                                                variant="outline"
-                                                className="w-full justify-between p-3 border rounded focus:ring-2 focus:ring-accent">
-                                                {statusOptions.find(
-                                                    (opt) =>
-                                                        opt.value ===
-                                                        field.value
-                                                )?.label || "Select status"}
-                                                <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
-                                            </Button>
-                                        </PopoverTrigger>
-                                        <PopoverContent className="w-full p-0">
-                                            <Command>
-                                                <CommandInput
-                                                    placeholder="Search status..."
-                                                    className="text-gray-800 placeholder:text-gray-400"
-                                                />
-                                                <CommandEmpty className="text-gray-800">
-                                                    No status found.
-                                                </CommandEmpty>
-                                                <CommandGroup>
-                                                    {statusOptions.map(
-                                                        (opt) => (
-                                                            <CommandItem
-                                                                key={opt.value}
-                                                                onSelect={() =>
-                                                                    field.onChange(
-                                                                        opt.value
-                                                                    )
-                                                                }
-                                                                className="group px-3 py-2 rounded hover:bg-accent/10 cursor-pointer transition-colors flex items-center justify-between">
-                                                                <div className="text-gray-800 group-hover:text-white">
-                                                                    {opt.label}
-                                                                </div>
-                                                                {field.value ===
-                                                                    opt.value && (
-                                                                    <Check className="h-4 w-4" />
-                                                                )}
-                                                            </CommandItem>
-                                                        )
-                                                    )}
-                                                </CommandGroup>
-                                            </Command>
-                                        </PopoverContent>
-                                    </Popover>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
 
                         {/* Role Dropdown */}
                         <FormField
@@ -323,7 +260,7 @@ export function AddStaffModal() {
                                                 {roleOptions.find(
                                                     (opt) =>
                                                         opt.value ===
-                                                        field.value
+                                                        field.value,
                                                 )?.label || "Select role"}
                                                 <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
                                             </Button>
@@ -343,7 +280,7 @@ export function AddStaffModal() {
                                                             key={opt.value}
                                                             onSelect={() =>
                                                                 field.onChange(
-                                                                    opt.value
+                                                                    opt.value,
                                                                 )
                                                             }
                                                             className="group px-3 py-2 rounded hover:bg-accent/10 cursor-pointer transition-colors flex items-center justify-between">

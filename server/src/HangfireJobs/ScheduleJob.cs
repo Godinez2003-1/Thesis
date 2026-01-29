@@ -28,7 +28,7 @@ namespace src.HangfireJobs
             var startDate = today.AddDays(-daysSinceMonday); // This gives us the Monday
 
             var staffs = _context.Staffs
-                .Where(s => s.Status == Status.Available && s.Role == Role.Staff)
+                .Where(s => s.Role == Role.Staff)
                 .OrderBy(s => s.StaffId)
                 .ToList();
 

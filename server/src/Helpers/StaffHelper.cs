@@ -54,7 +54,6 @@ namespace src.Helpers
                 MiddleName = dto.MiddleName,
                 LastName = dto.LastName,
                 Email = dto.Email,
-                Status = dto.Status,
                 Role = dto.Role
             };
 
@@ -72,7 +71,6 @@ namespace src.Helpers
                 MiddleName = dto.MiddleName,
                 LastName = dto.LastName,
                 Email = dto.Email,
-                Status = dto.Status,
                 Role = dto.Role
             };
 
@@ -106,9 +104,14 @@ namespace src.Helpers
             return _staffRepository.GetStaffStationIdAsync(staffId, stationId);
         }
 
-        public async Task<IEnumerable<StaffRestDayDto>> GetStaffRestDaysAsync()
+        public async Task<IEnumerable<StaffRestDayDto>> GetStaffsRestDaysAsync()
         {
-            return await _staffRepository.GetStaffRestDaysAsync();
+            return await _staffRepository.GetStaffsRestDaysAsync();
+        }
+
+        public async Task<StaffRestDayDto?> GetStaffRestDaysAsync(Guid staffId)
+        {
+            return await _staffRepository.GetStaffRestDaysAsync(staffId);
         }
     }
 }

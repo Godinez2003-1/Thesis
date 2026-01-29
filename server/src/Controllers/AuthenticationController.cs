@@ -23,7 +23,14 @@ namespace src.Controllers
             _authenticationHelper = authenticationHelper;
         }
 
-        [HttpPost("login")]
+        [HttpPut("ChangePassword/{id}")]
+        public async Task<IActionResult> ChangePassword(Guid id, [FromBody] ChangePasswordDto dto)
+        {
+            await _authenticationHelper.ChangePasswordAsync(id, dto);
+            return Ok(ApiResponseDto.Success("Change password successful"));
+        }
+
+        [HttpPost]
         public async Task<IActionResult> Login([FromBody] LoginDto dto)
         {
             await _authenticationHelper.LoginASync(dto);
@@ -45,6 +52,13 @@ namespace src.Controllers
                 email,
                 role
             }));
+        }
+
+        [HttpDelete]
+        public IActionResult Logout()
+        {
+            _authenticationHelper.Logout();
+            return Ok(ApiResponseDto.Success("Logout successful"));
         }
 
     }

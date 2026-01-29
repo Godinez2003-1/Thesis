@@ -31,8 +31,6 @@ namespace src.Entities
         public string Email { get; set; } = string.Empty;
 
         [Required]
-        public Status Status { get; set; } = Status.Available;
-        [Required]
         public Role Role { get; set; } = Role.Staff;
 
         [Required]
@@ -44,6 +42,7 @@ namespace src.Entities
         public string Password { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public bool Assigned { get; set; } = false;
+        public bool IsSystemGenerated { get; set; } = true;
         public DateTime FirstRestDay { get; set; }
         public DateTime SecondRestDay { get; set; }
     }

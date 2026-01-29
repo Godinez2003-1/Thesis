@@ -36,7 +36,6 @@ function RouteComponent() {
         "LastName",
         "Email",
         "Status",
-        "Role",
         "Actions",
     ]
     const groupSize = 5
@@ -60,7 +59,7 @@ function RouteComponent() {
 
     const onClick = (
         e: React.MouseEvent<HTMLAnchorElement>,
-        pageNumber: number
+        pageNumber: number,
     ) => {
         e.preventDefault()
         setPage(pageNumber)
@@ -68,7 +67,7 @@ function RouteComponent() {
     const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
         const searchedTerm = e.target.value.toLowerCase()
         const filtered = response?.data.items.filter((item: StaffProps) =>
-            item.email.toLowerCase().includes(searchedTerm)
+            item.email.toLowerCase().includes(searchedTerm),
         )
         setSearch(filtered ?? [])
     }
@@ -123,7 +122,7 @@ function RouteComponent() {
                     {/* Page Numbers (1–5, 6–10, ...) */}
                     {Array.from(
                         {length: endPage - startPage + 1},
-                        (_, i) => startPage + i
+                        (_, i) => startPage + i,
                     ).map((pageNumber) => {
                         const isActive = page === pageNumber
 

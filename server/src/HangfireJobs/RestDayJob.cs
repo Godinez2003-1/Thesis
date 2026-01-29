@@ -21,7 +21,7 @@ namespace src.HangfireJobs
             int year = today.Year;
 
             var staffsRestDays = _context.Staffs
-                .Where(s => s.Status == Status.Available && s.Role == Role.Staff)
+                .Where(s => s.Role == Role.Staff)
                 .ToList();
 
             var random = new Random();

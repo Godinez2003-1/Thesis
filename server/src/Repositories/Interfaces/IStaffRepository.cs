@@ -20,6 +20,7 @@ namespace src.Repositories.Interfaces
         Task<bool> ExistsAsync(Guid id);
         Task<int> GetUnAssignedCountAsync();
         Task<Guid> GetStaffStationIdAsync(Guid staffId, Guid stationId);
-        Task<IEnumerable<StaffRestDayDto>> GetStaffRestDaysAsync();
+        Task<IEnumerable<StaffRestDayDto>> GetStaffsRestDaysAsync();
+        Task<StaffRestDayDto?> GetStaffRestDaysAsync(Guid staffId);
     }
 }

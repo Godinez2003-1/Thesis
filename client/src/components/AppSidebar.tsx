@@ -1,5 +1,5 @@
 import type {RouteProps} from "@/types/route.type"
-import {Link, useLocation} from "@tanstack/react-router"
+import {Link, useLocation, useNavigate} from "@tanstack/react-router"
 import {
     Sidebar,
     SidebarHeader,
@@ -7,38 +7,21 @@ import {
     SidebarGroup,
     SidebarFooter,
 } from "./ui/sidebar"
-import {UserCircle2, LogOut, Badge} from "lucide-react"
+import {UserCircle2, LogOut} from "lucide-react"
 import {cn} from "@/lib/utils" // Assuming you have a utility for class names
 import {useMemo} from "react"
-
-interface UserData {
-    name: string
-    email: string
-    role: string
-}
+import {showLogoutConfirmation} from "@/utils/dialog.util"
+import {logoutAsync} from "@/services/authentication.service"
+import type {AuthenticatedUser} from "@/types/authentication.type"
 
 interface AppSidebarProps {
     routes: RouteProps[]
-    user?: UserData
-    onLogout?: () => void
+    user?: AuthenticatedUser
 }
 
-export function AppSidebar({
-    routes,
-    user: propUser,
-    onLogout,
-}: AppSidebarProps) {
+export function AppSidebar({routes, user}: AppSidebarProps) {
     const location = useLocation()
-
-    // Default user data
-    const defaultUser: UserData = {
-        name: "John Doe",
-        email: "john.doe@example.com",
-        role: "Manager",
-    }
-
-    const user = propUser || defaultUser
-
+    const navigate = useNavigate()
     // Memoize the active route check
     const activeRoute = useMemo(() => {
         return location.pathname
@@ -46,6 +29,16 @@ export function AppSidebar({
 
     // Handle logo import properly (adjust based on your setup)
     const logoUrl = "/logo.png" // Assuming logo is in public folder
+
+    const handleLogout = async () => {
+        try {
+            const response = await showLogoutConfirmation()
+            if (!response.isConfirmed) return
+
+            await logoutAsync()
+            navigate({to: "/"})
+        } catch (error) {}
+    }
 
     return (
         <Sidebar className="flex flex-col h-full">
@@ -104,7 +97,11 @@ export function AppSidebar({
                 <div className="px-3 py-4 space-y-3">
                     {/* User Profile */}
                     <Link
-                        to="/profile"
+                        to={
+                            user?.role.toLowerCase() === "manager"
+                                ? `/manager/profile/${user?.userId}`
+                                : `/staff/profile/${user?.userId}`
+                        }
                         aria-label="Open user profile"
                         className="
         group flex items-center gap-3 rounded-xl p-3
@@ -122,17 +119,17 @@ export function AppSidebar({
                         <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-2">
                                 <p className="truncate text-sm font-semibold text-foreground">
-                                    {user.name}
+                                    {user?.username}
                                 </p>
 
                                 {/* Role Badge */}
                                 <span className="rounded-full px-2 py-0.5 text-[11px] font-medium bg-accent text-background">
-                                    {user.role}
+                                    {user?.role}
                                 </span>
                             </div>
 
                             <p className="truncate text-xs text-muted-foreground">
-                                {user.email}
+                                {user?.email}
                             </p>
                         </div>
                     </Link>
@@ -141,17 +138,13 @@ export function AppSidebar({
                     <div className="space-y-1">
                         <button
                             type="button"
-                            onClick={
-                                onLogout ??
-                                (() => console.warn("Logout handler missing"))
-                            }
+                            onClick={handleLogout}
                             className="
           flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm
           text-muted-foreground
           hover:bg-destructive/10 hover:text-destructive
           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
-          transition-colors
-        ">
+          transition-colors cursor-pointer">
                             <LogOut className="h-4 w-4" />
                             <span>Logout</span>
                         </button>

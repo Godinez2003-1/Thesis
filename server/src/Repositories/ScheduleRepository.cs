@@ -26,7 +26,7 @@ namespace src.Repositories
             int year = today.Year;
 
             var staffsRestDays = _context.Staffs
-                .Where(s => s.Status == Status.Available && s.Role == Role.Staff && s.Assigned == false)
+                .Where(s => s.Role == Role.Staff && s.Assigned == false)
                 .ToList();
 
             var random = new Random();
@@ -62,7 +62,7 @@ namespace src.Repositories
             int daysToSchedule = daysUntilSunday + 1; // +1 to include Sunday
 
             var staffs = await _context.Staffs
-                .Where(s => s.Assigned == false && s.Status == Status.Available && s.Role == Role.Staff)
+                .Where(s => s.Assigned == false && s.Role == Role.Staff)
                 .OrderBy(s => s.StaffId)
                 .ToListAsync();
 
@@ -289,6 +289,35 @@ namespace src.Repositories
                 Date = s.Date
             }))
             .ToListAsync();
+        }
+
+        public async Task<IEnumerable<ScheduleResponseDto>> GetSchedulesByStationAsync(Guid staffId, DateTime date)
+        {
+            var station = await _context.Schedules
+                .Where(s => s.Date.Date == date.Date)
+                .SelectMany(s => s.ScheduleDetails)
+                .Where(sd => sd.StaffId == staffId)
+                .Select(sd => sd.StationName) // or sd.Station.Name
+                .FirstOrDefaultAsync();
+
+            return await _context.Schedules
+           .Where(s => s.Date.Date == date.Date)
+           .SelectMany(s => s.ScheduleDetails.Where(s => s.StationName == station).Select(detail => new ScheduleResponseDto
+           {
+               ScheduleId = detail.ScheduleDetailId,
+               StaffId = detail.StaffId,
+               FullName = detail.FullName,
+               ShiftName = detail.ShiftName,
+               TimeIn = detail.TimeIn,
+               TimeOut = detail.TimeOut,
+               BreakStart = detail.BreakStart,
+               BreakEnd = detail.BreakEnd,
+               StationName = detail.StationName,
+               Position = detail.Position,
+               SideDuty = detail.SideDuty,
+               Date = s.Date
+           }))
+           .ToListAsync();
         }
     }
 }

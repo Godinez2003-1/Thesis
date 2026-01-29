@@ -38,5 +38,10 @@ namespace src.Helpers
         {
             return _repository.GetSchedulesByDateAsync(date);
         }
+
+        public Task<IEnumerable<ScheduleResponseDto>> GetSchedulesByStationAsync(Guid staffId, DateTime date)
+        {
+            return _repository.GetSchedulesByStationAsync(staffId, date);
+        }
     }
 }

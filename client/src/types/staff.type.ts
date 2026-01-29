@@ -4,7 +4,6 @@ export type StaffProps = {
     middleName?: string
     lastName: string
     email: string
-    status: Status
     role: Role
 }
 
@@ -16,11 +15,6 @@ export type StaffNameProps = {
 export type StaffAssignmentProps = {
     staffId: string
     stationId: string
-}
-
-export enum Status {
-    Available,
-    Unavailable,
 }
 
 export enum Role {

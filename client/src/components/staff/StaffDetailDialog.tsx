@@ -1,9 +1,9 @@
 import {Dialog, DialogContent} from "@/components/ui/dialog"
 import {fetchStaffByIdAsync} from "@/services/staff.service"
-import {Role, Status} from "@/types/staff.type"
+import {Role} from "@/types/staff.type"
 import {useQuery} from "@tanstack/react-query"
 import clsx from "clsx"
-import {User, Briefcase, CheckCircle, XCircle, Mail} from "lucide-react"
+import {User, Briefcase, Mail} from "lucide-react"
 
 type Props = {
     staffId: string
@@ -52,22 +52,6 @@ export function StaffDetailDialog({staffId, open, onOpenChange}: Props) {
                                 icon={<User className="w-4 h-4" />}
                             />
                             <InfoCard
-                                label="Status"
-                                value={staff ? Status[staff.status] : "-"}
-                                color={
-                                    staff?.status === Status.Available
-                                        ? "green"
-                                        : "gray"
-                                }
-                                icon={
-                                    staff?.status === Status.Available ? (
-                                        <CheckCircle className="w-4 h-4" />
-                                    ) : (
-                                        <XCircle className="w-4 h-4" />
-                                    )
-                                }
-                            />
-                            <InfoCard
                                 label="Role"
                                 value={staff ? Role[staff.role] : "-"}
                                 color="blue"
@@ -110,7 +94,7 @@ function InfoCard({
         color === "yellow" &&
             "bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-100",
         color === "gray" &&
-            "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-100"
+            "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-100",
     )
 
     return (
