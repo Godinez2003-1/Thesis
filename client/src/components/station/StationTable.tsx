@@ -10,6 +10,7 @@ import {useState} from "react"
 import EditStationModal from "./EditStationModal"
 import StationDetailsModal from "./StationDetailsModal"
 import type {StationAssignmentProps} from "@/types/station.type"
+import {Badge} from "../ui/badge"
 
 export default function StationTable({
     headers,
@@ -48,9 +49,11 @@ export default function StationTable({
                                     {value.sideDuty}
                                 </TableCell>
                                 <TableCell className="py-2 px-3">
-                                    {new Date(
-                                        value.createdAt
-                                    ).toLocaleDateString()}
+                                    <Badge className="bg-accent text-background transition-colors">
+                                        {new Date(
+                                            value.createdAt,
+                                        ).toLocaleDateString()}
+                                    </Badge>
                                 </TableCell>
                             </TableRow>
                         ))}

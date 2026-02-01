@@ -9,14 +9,16 @@ using src.Dtos.Responses;
 using src.Entities;
 using src.Enums;
 using src.Repositories.Interfaces;
+using src.Services.Interfaces;
 
 namespace src.Repositories
 {
     public class StaffRepository : BaseRepository, IStaffRepository
     {
-        public StaffRepository(OptiSchedDbContext context) : base(context)
+        readonly IEmailService _emailService;
+        public StaffRepository(OptiSchedDbContext context, IEmailService emailService) : base(context)
         {
-
+            _emailService = emailService;
         }
 
         public async Task<(IEnumerable<Staff> entities, int count)> GetPaginatedStaffsAsync(int page, int pageSize)
@@ -45,6 +47,7 @@ namespace src.Repositories
 
             await _context.StaffStations.AddRangeAsync(stationIds.Select(id => new StaffStation { StaffId = staffId, StationId = id }));
             await _context.SaveChangesAsync();
+            await _emailService.SendEmailAsync(staff.Entity.Email, "Welcome to OptiSched!", "Username: " + staff.Entity.Username + "\nPassword: " + staff.Entity.Password);
         }
 
         public async Task UpdateAsync(Guid id, EditStaffDto dto, List<Guid>? stationIds)

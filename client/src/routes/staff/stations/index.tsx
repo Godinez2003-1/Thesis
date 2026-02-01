@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react"
-import {createFileRoute} from "@tanstack/react-router"
+import {createFileRoute, useLoaderData} from "@tanstack/react-router"
 import {Info, EllipsisVertical, Users, Workflow} from "lucide-react"
 import {Button} from "@/components/ui/button"
 import {Tabs, TabsList, TabsTrigger} from "@/components/ui/tabs"
@@ -10,18 +10,19 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {useQuery} from "@tanstack/react-query"
-import {fetchAllStationAsync} from "@/services/station.service"
 import StationDetailsModal from "@/components/station/StationDetailsModal"
 import StationTable from "@/components/station/StationTable"
 import {fetchAllAssignmentByStationId} from "@/services/assignment.service"
 import {Badge} from "@/components/ui/badge"
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
+import {fetchStaffAssignedToStationAsync} from "@/services/staff.service"
 
 export const Route = createFileRoute("/staff/stations/")({
     component: RouteComponent,
 })
 
 function RouteComponent() {
+    const {userId} = useLoaderData({from: "/staff"})
     const [activeStation, setActiveStation] = useState<string | undefined>()
     const [viewStation, setViewStation] = useState<string | null>(null)
 
@@ -35,7 +36,7 @@ function RouteComponent() {
 
     const {data: response} = useQuery({
         queryKey: ["stations"],
-        queryFn: fetchAllStationAsync,
+        queryFn: () => fetchStaffAssignedToStationAsync(userId),
     })
 
     useEffect(() => {

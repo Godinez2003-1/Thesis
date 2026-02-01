@@ -10,7 +10,6 @@ export const CreateStaffSchema = object({
         .min(2, {message: "Last name must be at least 2 characters long"})
         .max(50),
     email: email({message: "Email must be a valid email address"}),
-    status: number(),
     role: number(),
 })
 
@@ -24,7 +23,6 @@ export const EditStaffSchema = object({
         .min(2, {message: "Last name must be at least 2 characters long"})
         .max(50),
     email: email({message: "Email must be a valid email address"}),
-    status: number(),
     role: number(),
 })
 

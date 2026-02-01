@@ -17,6 +17,9 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using src.Entities;
+using src.Dtos;
+using src.Services.Interfaces;
+using src.Services;
 
 namespace src.Utilities
 {
@@ -128,10 +131,21 @@ namespace src.Utilities
         }
 
 
-        public static IServiceCollection AddSingletonServices(this IServiceCollection services)
+        public static IServiceCollection AddSingletonServices(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddSingleton<JWTProvider>();
             services.AddSingleton<CookieProvider>();
+            services.AddSingleton<IEmailService>(sp =>
+            {
+                var emailSettings = configuration.GetSection("EmailSettings").Get<EmailSettings>() ?? throw new Exception("EmailSettings not found");
+                return new EmailService(emailSettings);
+            });
+            return services;
+        }
+
+        public static IServiceCollection ConfigureEmailSettings(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
             return services;
         }
 

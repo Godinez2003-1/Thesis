@@ -7,6 +7,7 @@ import {
     Trash,
     Users,
     Workflow,
+    Loader2,
 } from "lucide-react"
 import {Button} from "@/components/ui/button"
 import {Tabs, TabsList, TabsTrigger} from "@/components/ui/tabs"
@@ -41,15 +42,17 @@ function RouteComponent() {
     const [editStation, setEditStation] = useState<string | null>(null)
     const [viewStation, setViewStation] = useState<string | null>(null)
 
-    const {data: stationAssignments} = useQuery({
-        queryKey: ["stationAssignments", activeStation],
-        queryFn: () => fetchAllAssignmentByStationId(activeStation!),
-        enabled: !!activeStation,
-    })
+    const {data: stationAssignments, isPending: isAssignmentPending} = useQuery(
+        {
+            queryKey: ["stationAssignments", activeStation],
+            queryFn: () => fetchAllAssignmentByStationId(activeStation!),
+            enabled: !!activeStation,
+        },
+    )
 
     const headers = ["Position", "Side Duty", "Created At"]
 
-    const {data: response} = useQuery({
+    const {data: response, isPending: isStationPending} = useQuery({
         queryKey: ["stations"],
         queryFn: fetchAllStationAsync,
     })
@@ -75,6 +78,13 @@ function RouteComponent() {
             setActiveStation(response.data[0].stationId)
         }
     }, [response, activeStation])
+
+    if (isStationPending || isAssignmentPending)
+        return (
+            <div className="flex-1 h-screen flex items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        )
 
     return (
         <>

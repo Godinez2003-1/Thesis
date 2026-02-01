@@ -13,6 +13,7 @@ import {fetchAllStaffAsync} from "@/services/staff.service"
 import type {StaffProps} from "@/types/staff.type"
 import {useQuery} from "@tanstack/react-query"
 import {createFileRoute} from "@tanstack/react-router"
+import {Loader2} from "lucide-react"
 import {useEffect, useState, type ChangeEvent} from "react"
 
 export const Route = createFileRoute("/manager/staffs/")({
@@ -76,7 +77,12 @@ function RouteComponent() {
         setSearch(response?.data.items)
     }, [response])
 
-    if (isPending) return <p>Loading...</p>
+    if (isPending)
+        return (
+            <div className="flex-1 h-screen flex items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        )
 
     return (
         <div className="w-screen flex flex-col px-10 py-2">

@@ -79,7 +79,6 @@ export function EditProfileModal({
             middleName: "",
             lastName: "",
             email: "",
-            status: 0,
             role: 0,
         },
     })

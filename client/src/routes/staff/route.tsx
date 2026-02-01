@@ -16,6 +16,7 @@ export const Route = createFileRoute("/staff")({
     loader: async () => {
         const {data} = await getAuthenticatedUserAsync()
 
+        console.log(data)
         if (!data.userId) throw redirect({to: "/"})
         if (data.role.toLowerCase() !== "staff")
             throw redirect({to: "/manager/staffs"})

@@ -25,7 +25,6 @@ import {Role} from "@/types/staff.type"
 import {zodResolver} from "@hookform/resolvers/zod"
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query"
 import {useEffect, useState} from "react"
-import {useForm} from "react-hook-form"
 import {toast} from "sonner"
 import {Popover, PopoverContent, PopoverTrigger} from "../ui/popover"
 import {Label} from "../ui/label"
@@ -40,6 +39,7 @@ import {
     CommandItem,
 } from "../ui/command"
 import {Check, ChevronsUpDown} from "lucide-react"
+import {useForm} from "react-hook-form"
 
 type EditStaffModalProps = {
     staffId: string
@@ -79,8 +79,7 @@ export function EditStaffModal({
             middleName: "",
             lastName: "",
             email: "",
-            status: 0,
-            role: 0,
+            role: 1,
         },
     })
 

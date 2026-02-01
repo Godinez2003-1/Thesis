@@ -13,6 +13,7 @@ import {fetchAllShiftsAsync} from "@/services/shift.service"
 import type {ShiftProps} from "@/types/shift.type"
 import {useQuery} from "@tanstack/react-query"
 import {createFileRoute} from "@tanstack/react-router"
+import {Loader2} from "lucide-react"
 import {useEffect, useState, type ChangeEvent} from "react"
 
 export const Route = createFileRoute("/manager/shifts/")({
@@ -61,7 +62,7 @@ function RouteComponent() {
 
     const onClick = (
         e: React.MouseEvent<HTMLAnchorElement>,
-        pageNumber: number
+        pageNumber: number,
     ) => {
         e.preventDefault()
         setPage(pageNumber)
@@ -71,7 +72,7 @@ function RouteComponent() {
         const term = e.target.value.toLowerCase()
         const filtered =
             response?.data.items.filter((item) =>
-                item.shiftName.toLowerCase().includes(term)
+                item.shiftName.toLowerCase().includes(term),
             ) ?? []
         setSearch(filtered)
     }
@@ -82,7 +83,12 @@ function RouteComponent() {
         }
     }, [response])
 
-    if (isPending) return <p>Loading...</p>
+    if (isPending)
+        return (
+            <div className="flex-1 h-screen flex items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        )
 
     return (
         <div className="w-screen flex flex-col px-10 py-4">
@@ -96,8 +102,8 @@ function RouteComponent() {
 
                 <div className="flex items-center gap-2">
                     <Input
-                        type="email"
-                        placeholder="Search email"
+                        type="text"
+                        placeholder="Search by shift name"
                         onChange={handleSearch}
                         className="w-64"
                     />
@@ -114,7 +120,6 @@ function RouteComponent() {
             </p>
 
             {/* Pagination */}
-            {/* Pagination */}
             <Pagination className="mt-auto">
                 <PaginationContent>
                     <PaginationItem>
@@ -128,7 +133,7 @@ function RouteComponent() {
                     <PaginationItem>
                         {Array.from(
                             {length: endPage - startPage + 1},
-                            (_, i) => startPage + i
+                            (_, i) => startPage + i,
                         ).map((pageNumber) => (
                             <PaginationLink
                                 key={pageNumber}

@@ -3,7 +3,7 @@ import {fetchStaffByIdAsync} from "@/services/staff.service"
 import {Role} from "@/types/staff.type"
 import {useQuery} from "@tanstack/react-query"
 import {createFileRoute, useLoaderData} from "@tanstack/react-router"
-import {Key, User, Pencil} from "lucide-react"
+import {Key, User, Pencil, Loader2} from "lucide-react"
 import {useState} from "react"
 import {Button} from "@/components/ui/button"
 import {EditProfileModal} from "@/components/staff/EditProfileModal"
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/manager/profile/$userId")({
 
 function RouteComponent() {
     const userId = useLoaderData({from: "/manager/profile/$userId"})
-    const {data: user} = useQuery({
+    const {data: user, isPending: isStaffPending} = useQuery({
         queryKey: ["staff", userId],
         queryFn: () => fetchStaffByIdAsync(userId),
     })
@@ -35,6 +35,13 @@ function RouteComponent() {
     const fullName = `${user.data.firstName}${
         user.data.middleName ? ` ${user.data.middleName}` : ""
     } ${user.data.lastName}`
+
+    if (isStaffPending)
+        return (
+            <div className="flex-1 h-screen flex items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        )
 
     return (
         <div className="flex-1 bg-gray-50">

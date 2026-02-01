@@ -8,6 +8,7 @@ import {
     MessageCircleWarningIcon,
     Coffee,
     ChevronDown,
+    Loader2,
 } from "lucide-react"
 import {
     fetchAllScheduleByDateAsync,
@@ -58,17 +59,17 @@ const CalendarWeekView = () => {
     }, [selectedDate])
 
     /* -------------------- QUERIES -------------------- */
-    const {data: response, isLoading} = useQuery({
+    const {data: response, isPending: isSchedulePending} = useQuery({
         queryKey: ["schedules", formattedDate],
         queryFn: () => fetchAllScheduleByDateAsync(formattedDate),
     })
 
-    const {data: count} = useQuery({
+    const {data: count, isPending: isCountPending} = useQuery({
         queryKey: ["unassigned", "count"],
         queryFn: () => getUnassignedStaffCountAsync(),
     })
 
-    const {data: staffRestDays} = useQuery({
+    const {data: staffRestDays, isPending: isRestDaysPending} = useQuery({
         queryKey: ["staffsRestDays"],
         queryFn: () => fetchStaffsRestDays(),
     })
@@ -158,6 +159,13 @@ const CalendarWeekView = () => {
     const handleAutoAssignWeek = async () => {
         await autoAssignScheduleMutateAsync()
     }
+
+    if (isSchedulePending || isCountPending || isRestDaysPending)
+        return (
+            <div className="flex-1 h-screen flex items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        )
 
     /* -------------------- RENDER -------------------- */
     return (
@@ -338,7 +346,7 @@ const CalendarWeekView = () => {
                 Staff Schedules – {selectedDate.toDateString()}
             </h2>
 
-            {isLoading ? (
+            {isSchedulePending ? (
                 <div>Loading...</div>
             ) : response?.data?.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-gray-500">

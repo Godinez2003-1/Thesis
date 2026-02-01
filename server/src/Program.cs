@@ -12,7 +12,8 @@ var builder = WebApplication.CreateBuilder(args);
         .AddHelpers()
         .AddRepositories()
         .JwtConfiguration(builder.Configuration)
-        .AddSingletonServices()
+        .AddSingletonServices(builder.Configuration)
+        .ConfigureEmailSettings(builder.Configuration)
         .AddHttpContextAccessor();
     builder.Services.AddControllers();
     builder.Services.AddEndpointsApiExplorer();

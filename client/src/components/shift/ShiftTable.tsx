@@ -85,9 +85,9 @@ export default function ShiftTable({
                                 </TableCell>
 
                                 <TableCell>
-                                    <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-200 transition-colors">
+                                    <Badge className="bg-accent text-background transition-colors">
                                         {new Date(
-                                            shift.createdAt
+                                            shift.createdAt,
                                         ).toLocaleDateString()}
                                     </Badge>
                                 </TableCell>
@@ -111,7 +111,7 @@ export default function ShiftTable({
                                             <DropdownMenuItem
                                                 onClick={() =>
                                                     setViewShiftId(
-                                                        shift.shiftId
+                                                        shift.shiftId,
                                                     )
                                                 }
                                                 className="group cursor-pointer transition-colors hover:bg-accent hover:text-background focus:bg-accent focus:text-background">
@@ -123,7 +123,7 @@ export default function ShiftTable({
                                             <DropdownMenuItem
                                                 onClick={() =>
                                                     setEditShiftId(
-                                                        shift.shiftId
+                                                        shift.shiftId,
                                                     )
                                                 }
                                                 className="group cursor-pointer transition-colors hover:bg-accent hover:text-background focus:bg-accent focus:text-background">
@@ -140,7 +140,7 @@ export default function ShiftTable({
                                                         await showDeleteConfirmation()
                                                     if (!res.isConfirmed) return
                                                     await mutateAsync(
-                                                        shift.shiftId
+                                                        shift.shiftId,
                                                     )
                                                 }}
                                                 className="group cursor-pointer transition-colors text-red-600 hover:bg-red-50 hover:text-red-700 focus:bg-red-50 focus:text-red-700">

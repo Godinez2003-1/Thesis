@@ -65,7 +65,6 @@ export function AddStaffModal() {
             middleName: "",
             lastName: "",
             email: "",
-            status: 0,
             role: 0,
         },
     })
@@ -86,7 +85,7 @@ export function AddStaffModal() {
                 error?.response?.data?.message ||
                 error?.message ||
                 "Something went wrong"
-            toast.error(message)
+            toast.error(message, {id: "added-staff"})
         },
     })
 
