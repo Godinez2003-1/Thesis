@@ -12,16 +12,19 @@ namespace src.HangfireJobs
     public class ScheduleJob
     {
         readonly OptiSchedDbContext _context;
-        public ScheduleJob(OptiSchedDbContext context)
+        readonly ILogger<ScheduleJob> _logger;
+        public ScheduleJob(OptiSchedDbContext context, ILogger<ScheduleJob> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         public void Execute()
         {
-
             // Start of week (Monday)
             var today = DateTime.Today;
+            //var today = new DateTime(2026, 2, 9);
+
 
             // Calculate days since Monday (0 = Monday, 1 = Tuesday, etc.)
             int daysSinceMonday = ((int)today.DayOfWeek - (int)DayOfWeek.Monday + 7) % 7;
@@ -54,9 +57,11 @@ namespace src.HangfireJobs
             for (int day = 0; day < 7; day++)
             {
                 var scheduleDate = startDate.AddDays(day);
+                _logger.LogInformation(scheduleDate.ToString());
                 var schedule = new Schedule
                 {
                     Date = scheduleDate
+
                 };
 
                 _context.Schedules.Add(schedule);
@@ -77,8 +82,10 @@ namespace src.HangfireJobs
                     var staff = shuffledStaffs[staffIndex];
 
                     // SKIP IF STAFF IS ON REST DAY
-                    if (staff.FirstRestDay.Date == scheduleDate.Date || staff.SecondRestDay.Date == scheduleDate.Date)
-                        continue;
+                    bool isRestDay = _context.RestDays.Any(r => r.StaffId == staff.StaffId && r.RestDayDate.Date == scheduleDate.Date);
+
+                    if (isRestDay) continue;
+
 
                     // Get all stations this staff can work at
                     var availableStaffStations = staffStations

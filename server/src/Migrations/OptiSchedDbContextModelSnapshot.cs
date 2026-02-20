@@ -52,6 +52,25 @@ namespace src.Migrations
                     b.ToTable("Assignments");
                 });
 
+            modelBuilder.Entity("src.Entities.RestDay", b =>
+                {
+                    b.Property<Guid>("RestDayId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("RestDayDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("StaffId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("RestDayId");
+
+                    b.HasIndex("StaffId");
+
+                    b.ToTable("RestDays");
+                });
+
             modelBuilder.Entity("src.Entities.Schedule", b =>
                 {
                     b.Property<Guid>("ScheduleId")
@@ -169,9 +188,6 @@ namespace src.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<DateTime>("FirstRestDay")
-                        .HasColumnType("datetime2");
-
                     b.Property<bool>("IsSystemGenerated")
                         .HasColumnType("bit");
 
@@ -191,9 +207,6 @@ namespace src.Migrations
 
                     b.Property<int>("Role")
                         .HasColumnType("int");
-
-                    b.Property<DateTime>("SecondRestDay")
-                        .HasColumnType("datetime2");
 
                     b.Property<string>("Username")
                         .IsRequired()
@@ -250,21 +263,6 @@ namespace src.Migrations
                     b.ToTable("Stations");
                 });
 
-            modelBuilder.Entity("src.Entities.Test", b =>
-                {
-                    b.Property<Guid>("TestId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("TestId");
-
-                    b.ToTable("Tests");
-                });
-
             modelBuilder.Entity("src.Entities.Assignment", b =>
                 {
                     b.HasOne("src.Entities.Station", "Station")
@@ -274,6 +272,17 @@ namespace src.Migrations
                         .IsRequired();
 
                     b.Navigation("Station");
+                });
+
+            modelBuilder.Entity("src.Entities.RestDay", b =>
+                {
+                    b.HasOne("src.Entities.Staff", "Staff")
+                        .WithMany("RestDays")
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Staff");
                 });
 
             modelBuilder.Entity("src.Entities.ScheduleDetail", b =>
@@ -309,6 +318,11 @@ namespace src.Migrations
             modelBuilder.Entity("src.Entities.Schedule", b =>
                 {
                     b.Navigation("ScheduleDetails");
+                });
+
+            modelBuilder.Entity("src.Entities.Staff", b =>
+                {
+                    b.Navigation("RestDays");
                 });
 
             modelBuilder.Entity("src.Entities.Station", b =>

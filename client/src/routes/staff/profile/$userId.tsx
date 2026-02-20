@@ -1,10 +1,12 @@
 import {ChangePasswordModal} from "@/components/staff/ChangePassword"
+import {EditEmailModal} from "@/components/staff/EditEmailModal"
 import {Badge} from "@/components/ui/badge"
+import {Button} from "@/components/ui/button"
 import {fetchStaffByIdAsync} from "@/services/staff.service"
 import {Role} from "@/types/staff.type"
 import {useQuery} from "@tanstack/react-query"
 import {createFileRoute, useLoaderData} from "@tanstack/react-router"
-import {Key, User} from "lucide-react"
+import {Key, Pencil, User} from "lucide-react"
 import {useState} from "react"
 
 export const Route = createFileRoute("/staff/profile/$userId")({
@@ -23,6 +25,7 @@ function RouteComponent() {
     })
 
     const [changePasswordOpen, setChangePasswordOpen] = useState(false)
+    const [editOpen, setEditOpen] = useState(false)
 
     if (!user?.data)
         return <div className="px-6 py-8 text-center">User not found</div>
@@ -30,8 +33,6 @@ function RouteComponent() {
     const initials = `${user.data.firstName[0]}${user.data.lastName[0]}`
     const roleLabel = Role[Number(user.data.role)]
     const fullName = `${user.data.firstName}${user.data.middleName ? ` ${user.data.middleName}` : ``} ${user.data.lastName}`
-
-    console.log(user)
 
     const InfoRow = ({
         label,
@@ -66,13 +67,15 @@ function RouteComponent() {
         <div className="flex-1 bg-gray-50">
             <div className="px-8 py-4 mx-auto space-y-6">
                 {/* Header */}
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
-                        Profile Details
-                    </h1>
-                    <p className="text-gray-500 text-sm">
-                        View personal and account information
-                    </p>
+                <div className="flex flex-row justify-between">
+                    <div>
+                        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+                            Profile Details
+                        </h1>
+                        <p className="text-gray-500 text-sm">
+                            View personal and account information
+                        </p>
+                    </div>
                 </div>
 
                 {/* Profile Header Card */}
@@ -111,7 +114,7 @@ function RouteComponent() {
                             <h2 className="flex items-center gap-2 text-xl">
                                 <div className="h-9 w-9 rounded-lg bg-accent/20 flex items-center justify-center">
                                     <User className="h-5 w-5 text-accent" />
-                                </div>{" "}
+                                </div>
                                 Personal Information
                             </h2>
                         </div>
@@ -128,10 +131,19 @@ function RouteComponent() {
                                 label="Last Name"
                                 value={user.data.lastName}
                             />
-                            <InfoRow
-                                label="Email Address"
-                                value={user.data.email}
-                            />
+                            <div className="flex flex-row justify-between items-center">
+                                <InfoRow
+                                    label="Email Address"
+                                    value={user.data.email}
+                                />
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="flex items-center gap-2 text-accent hover:text-accent/80 hover:bg-accent/10 cursor-pointer"
+                                    onClick={() => setEditOpen(true)}>
+                                    Edit Email
+                                </Button>
+                            </div>
                         </div>
                     </div>
 
@@ -159,7 +171,7 @@ function RouteComponent() {
                                                 ••••••••
                                             </span>
                                             <button
-                                                className="text-sm font-medium text-accent hover:text-accent/80 transition-colors px-3 py-1.5 hover:bg-accent/10 rounded-md"
+                                                className="text-sm font-medium text-accent hover:text-accent/80 transition-colors px-3 py-1.5 hover:bg-accent/10 rounded-md cursor-pointer"
                                                 onClick={() =>
                                                     setChangePasswordOpen(true)
                                                 }>
@@ -173,6 +185,14 @@ function RouteComponent() {
                     </div>
                 </div>
             </div>
+            {/* Edit Staff Modal */}
+            {user.data && (
+                <EditEmailModal
+                    staffId={user.data.staffId}
+                    open={editOpen}
+                    onOpenChange={setEditOpen}
+                />
+            )}
             <ChangePasswordModal
                 staffId={user.data.staffId}
                 open={changePasswordOpen}

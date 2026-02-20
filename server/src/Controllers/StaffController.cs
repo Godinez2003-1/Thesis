@@ -21,9 +21,9 @@ namespace src.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllAsync(int page = 1, int pageSize = 10)
+        public async Task<IActionResult> GetAllAsync(string? email, int page = 1, int pageSize = 10)
         {
-            var results = await _helper.GetAllAsync(page, pageSize);
+            var results = await _helper.GetAllAsync(email, page, pageSize);
             return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
         }
 
@@ -95,6 +95,13 @@ namespace src.Controllers
         {
             var results = await _helper.GetStaffRestDaysAsync(staffId);
             return StatusCode(200, ApiResponseDto.Success("Fetch successfuly", results));
+        }
+
+        [HttpPut("{id}/email")]
+        public async Task<IActionResult> EditEmailByIdAsync(Guid id, [FromBody] EditEmailDto email)
+        {
+            await _helper.EditEmailByIdAsync(id, email);
+            return StatusCode(200, ApiResponseDto.Success("Updated successfuly"));
         }
     }
 }

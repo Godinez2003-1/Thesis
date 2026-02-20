@@ -115,10 +115,7 @@ const CalendarWeekView = () => {
     const months = Array.from({length: 12}, (_, i) =>
         new Date(0, i).toLocaleString("default", {month: "long"}),
     )
-    const years = Array.from(
-        {length: 2},
-        (_, i) => new Date().getFullYear() + i,
-    )
+    const years = Array.from({length: 3}, (_, i) => 2025 + i)
 
     /* -------------------- RENDER -------------------- */
     return (
@@ -189,16 +186,14 @@ const CalendarWeekView = () => {
             <div className="grid grid-cols-7 text-center gap-1 sm:gap-2 mb-4">
                 {weekDates.map((date) => {
                     const current = date.toISOString().split("T")[0]
-                    const rest1 = staffRestDays?.data.firstRestDay.split("T")[0]
-                    const rest2 =
-                        staffRestDays?.data.secondRestDay.split("T")[0]
-
-                    const isRestDay = current === rest1 || current === rest2
-
+                    const isRestDay = staffRestDays?.data.restDays?.some(
+                        (date) => date.split("T")[0] === current,
+                    )
                     const selected =
                         date.toDateString() === selectedDate.toDateString()
 
                     return (
+                        /*  Day */
                         <div
                             key={date.toDateString()}
                             className={`relative p-1 sm:p-2 rounded cursor-pointer border transition-colors duration-200 ${
@@ -240,9 +235,6 @@ const CalendarWeekView = () => {
                                     {/* Tooltip hidden on small screens for simplicity, or tap logic required */}
                                     <div className="absolute top-full right-0 hidden sm:group-hover:block bg-white border border-gray-300 shadow-lg rounded p-2 text-xs text-black z-50 w-max min-w-25">
                                         <div className="font-bold">Day off</div>
-                                        <div
-                                            key={staffRestDays?.data.staffId}
-                                            className="text-justify text-xs sm:text-md"></div>
                                     </div>
                                 </div>
                             )}
@@ -300,7 +292,7 @@ const CalendarWeekView = () => {
                                     <th className="p-2 border">Time Out</th>
                                     <th className="p-2 border">Break Start</th>
                                     <th className="p-2 border">Break End</th>
-                                    <th className="p-2 border">Task</th>
+                                    <th className="p-2 border">Position</th>
                                     <th className="p-2 border">Side Duty</th>
                                 </tr>
                             </thead>

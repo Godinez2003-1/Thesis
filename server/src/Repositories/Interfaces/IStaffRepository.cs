@@ -10,7 +10,7 @@ namespace src.Repositories.Interfaces
 {
     public interface IStaffRepository
     {
-        Task<(IEnumerable<Staff> entities, int count)> GetPaginatedStaffsAsync(int page, int pageSize);
+        Task<(IEnumerable<Staff> entities, int count)> GetPaginatedStaffsAsync(string? email, int page, int pageSize);
         Task<Staff> GetByIdAsync(Guid id);
         Task AddAsync(Staff entity, List<Guid> stationIds);
         Task UpdateAsync(Guid id, EditStaffDto dto, List<Guid>? stationIds);
@@ -20,7 +20,8 @@ namespace src.Repositories.Interfaces
         Task<bool> ExistsAsync(Guid id);
         Task<int> GetUnAssignedCountAsync();
         Task<Guid> GetStaffStationIdAsync(Guid staffId, Guid stationId);
-        Task<IEnumerable<StaffRestDayDto>> GetStaffsRestDaysAsync();
-        Task<StaffRestDayDto?> GetStaffRestDaysAsync(Guid staffId);
+        Task<IEnumerable<StaffAllRestDaysDto>> GetStaffsRestDaysAsync();
+        Task<StaffAllRestDaysDto?> GetStaffRestDaysAsync(Guid staffId);
+        Task EditEmailByIdAsync(Guid id, EditEmailDto email);
     }
 }

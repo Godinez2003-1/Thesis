@@ -9,7 +9,7 @@ namespace src.Dtos.Responses
     {
         public Guid Id { get; set; }
         public string FullName { get; set; } = string.Empty;
-        public DateTime FirstRestDay { get; set; }
-        public DateTime SecondRestDay { get; set; }
+        public DateTime? FirstRestDay { get; set; }
+        public DateTime? SecondRestDay { get; set; }
     }
 }

@@ -43,8 +43,7 @@ namespace src.Entities
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public bool Assigned { get; set; } = false;
         public bool IsSystemGenerated { get; set; } = true;
-        public DateTime FirstRestDay { get; set; }
-        public DateTime SecondRestDay { get; set; }
+        public ICollection<RestDay> RestDays { get; set; } = new List<RestDay>();
     }
 
 }

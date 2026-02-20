@@ -21,7 +21,7 @@ namespace src.Data
         public DbSet<StaffStation> StaffStations { get; set; }
         public DbSet<ScheduleDetail> ScheduleDetails { get; set; }
         public DbSet<Schedule> Schedules { get; set; }
-        public DbSet<Test> Tests { get; set; }
+        public DbSet<RestDay> RestDays { get; set; }
 
         override protected void OnModelCreating(ModelBuilder modelBuilder)
         {

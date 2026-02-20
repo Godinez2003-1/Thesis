@@ -59,7 +59,7 @@ const CalendarWeekView = () => {
     }, [selectedDate])
 
     /* -------------------- QUERIES -------------------- */
-    const {data: response, isPending: isSchedulePending} = useQuery({
+    const {data: schedules, isPending: isSchedulePending} = useQuery({
         queryKey: ["schedules", formattedDate],
         queryFn: () => fetchAllScheduleByDateAsync(formattedDate),
     })
@@ -68,7 +68,6 @@ const CalendarWeekView = () => {
         queryKey: ["unassigned", "count"],
         queryFn: () => getUnassignedStaffCountAsync(),
     })
-
     const {data: staffRestDays, isPending: isRestDaysPending} = useQuery({
         queryKey: ["staffsRestDays"],
         queryFn: () => fetchStaffsRestDays(),
@@ -94,9 +93,9 @@ const CalendarWeekView = () => {
 
     /* -------------------- GROUP BY STATION & SORT BY SHIFT -------------------- */
     const groupedByStation = useMemo(() => {
-        if (!response?.data) return []
+        if (!schedules?.data) return []
 
-        const map = response.data.reduce<Record<string, ScheduleProps[]>>(
+        const map = schedules.data.reduce<Record<string, ScheduleProps[]>>(
             (acc, item) => {
                 if (!acc[item.stationName]) acc[item.stationName] = []
                 acc[item.stationName].push(item)
@@ -115,7 +114,7 @@ const CalendarWeekView = () => {
                 return {stationName, schedules: sortedSchedules}
             })
             .sort((a, b) => a.stationName.localeCompare(b.stationName))
-    }, [response?.data])
+    }, [schedules?.data])
 
     /* -------------------- WEEK CALCULATION -------------------- */
     const getWeekDates = (date: Date) => {
@@ -151,10 +150,7 @@ const CalendarWeekView = () => {
     const months = Array.from({length: 12}, (_, i) =>
         new Date(0, i).toLocaleString("default", {month: "long"}),
     )
-    const years = Array.from(
-        {length: 2},
-        (_, i) => new Date().getFullYear() + i,
-    )
+    const years = Array.from({length: 3}, (_, i) => 2025 + i)
 
     const handleAutoAssignWeek = async () => {
         await autoAssignScheduleMutateAsync()
@@ -223,7 +219,6 @@ const CalendarWeekView = () => {
                         </SelectContent>
                     </Select>
                 </div>
-
                 <Button
                     className="bg-accent text-white hover:bg-accent/70"
                     onClick={() => setSelectedDate(new Date())}>
@@ -231,7 +226,7 @@ const CalendarWeekView = () => {
                 </Button>
             </div>
 
-            {/* WEEK STATUS */}
+            {/* AUTO ASSIGN BUTTON */}
             {count?.data! > 0 && (
                 <div className="mb-4">
                     <div className="flex items-center gap-3 rounded-md bg-yellow-50 border border-yellow-300 px-4 py-3">
@@ -254,17 +249,17 @@ const CalendarWeekView = () => {
             <div className="grid grid-cols-7 text-center gap-2 mb-4">
                 {weekDates.map((date) => {
                     const current = date.toISOString().split("T")[0]
-                    const restingStaff = staffRestDays?.data.filter((s) => {
-                        const rest1 = s.firstRestDay.split("T")[0]
-                        const rest2 = s.secondRestDay.split("T")[0]
-                        return rest1 === current || rest2 === current
-                    })
+                    const restingStaff = staffRestDays?.data.filter((s) =>
+                        s.restDays.some(
+                            (d: string) => d.split("T")[0] === current,
+                        ),
+                    )
 
-                    const restCount = restingStaff?.length ?? 0
                     const selected =
                         date.toDateString() === selectedDate.toDateString()
 
                     return (
+                        /* Day */
                         <div
                             key={date.toDateString()}
                             className={`relative p-2 rounded cursor-pointer border transition-colors duration-200 ${
@@ -273,21 +268,8 @@ const CalendarWeekView = () => {
                                     : "hover:bg-accent/10"
                             }`}
                             onClick={() => setSelectedDate(date)}>
-                            <div className="text-sm font-medium">
-                                {
-                                    weekDays[
-                                        date.getDay() === 0
-                                            ? 6
-                                            : date.getDay() - 1
-                                    ]
-                                }
-                            </div>
-                            <div className="text-lg font-bold">
-                                {date.getDate()}
-                            </div>
-
-                            {/* Coffee icon + tooltip */}
-                            {restCount > 0 && (
+                            {/* Coffee icon with count + tooltip */}
+                            {restingStaff && restingStaff?.length > 0 && (
                                 <div className="absolute top-1 right-1 flex items-center gap-1 group">
                                     <Coffee
                                         className={`w-4 h-4 text-accent ${selected ? `text-white` : `text-accent`}`}
@@ -298,7 +280,7 @@ const CalendarWeekView = () => {
                                                 ? "text-white"
                                                 : "text-accent"
                                         }`}>
-                                        {restCount}
+                                        {restingStaff?.length}
                                     </span>
 
                                     <div className="absolute top-full mt-1 right-0 hidden group-hover:block bg-white border border-gray-300 shadow-lg rounded p-2 text-xs text-black z-50 w-max min-w-25">
@@ -320,6 +302,18 @@ const CalendarWeekView = () => {
                                     </div>
                                 </div>
                             )}
+                            <div className="text-sm font-medium">
+                                {
+                                    weekDays[
+                                        date.getDay() === 0
+                                            ? 6
+                                            : date.getDay() - 1
+                                    ]
+                                }
+                            </div>
+                            <div className="text-lg font-bold">
+                                {date.getDate()}
+                            </div>
                         </div>
                     )
                 })}
@@ -348,7 +342,7 @@ const CalendarWeekView = () => {
 
             {isSchedulePending ? (
                 <div>Loading...</div>
-            ) : response?.data?.length === 0 ? (
+            ) : schedules?.data?.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-gray-500">
                     <Coffee className="w-12 h-12 mb-4 animate-bounce text-accent" />
                     <p className="text-lg font-semibold">
@@ -369,7 +363,7 @@ const CalendarWeekView = () => {
                                 <th className="p-2 border">Time Out</th>
                                 <th className="p-2 border">Break Start</th>
                                 <th className="p-2 border">Break End</th>
-                                <th className="p-2 border">Task</th>
+                                <th className="p-2 border">Position</th>
                                 <th className="p-2 border">Side Duty</th>
                                 <th className="p-2 border">Actions</th>
                             </tr>

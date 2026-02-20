@@ -32,13 +32,21 @@ var app = builder.Build();
     app.UseHttpsRedirection();
     app.UseAuthentication();
     app.UseAuthorization();
+    //var recurringJobManager = app.Services.GetRequiredService<IRecurringJobManager>();
+
     app.UseHangfireDashboard("/hangfire");
     RecurringJob.AddOrUpdate<RestDayJob>(
-        recurringJobId: "restDayJob", job => job.Execute(), Cron.Monthly()
+        "restDayJob",
+        job => job.Execute(),
+        "0 15 * * 5" // Friday 15:00 UTC = Friday 11:00 PM PH (UTC+8)
     );
+
     RecurringJob.AddOrUpdate<ScheduleJob>(
-        recurringJobId: "scheduleJob", job => job.Execute(), Cron.Weekly()
+        "scheduleJob",
+        job => job.Execute(),
+        "0 16 * * 5" // Friday 16:00 UTC = Saturday 12:00 AM PH (UTC+8)
     );
+
 
     app.MapControllers();
     app.Run();

@@ -18,6 +18,7 @@ import { Route as ManagerStationsIndexRouteImport } from './routes/manager/stati
 import { Route as ManagerStaffsIndexRouteImport } from './routes/manager/staffs/index'
 import { Route as ManagerShiftsIndexRouteImport } from './routes/manager/shifts/index'
 import { Route as ManagerSchedulesIndexRouteImport } from './routes/manager/schedules/index'
+import { Route as ManagerDashboardIndexRouteImport } from './routes/manager/dashboard/index'
 import { Route as StaffProfileUserIdRouteImport } from './routes/staff/profile/$userId'
 import { Route as ManagerProfileUserIdRouteImport } from './routes/manager/profile/$userId'
 
@@ -66,6 +67,11 @@ const ManagerSchedulesIndexRoute = ManagerSchedulesIndexRouteImport.update({
   path: '/schedules/',
   getParentRoute: () => ManagerRouteRoute,
 } as any)
+const ManagerDashboardIndexRoute = ManagerDashboardIndexRouteImport.update({
+  id: '/dashboard/',
+  path: '/dashboard/',
+  getParentRoute: () => ManagerRouteRoute,
+} as any)
 const StaffProfileUserIdRoute = StaffProfileUserIdRouteImport.update({
   id: '/profile/$userId',
   path: '/profile/$userId',
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/staff': typeof StaffRouteRouteWithChildren
   '/manager/profile/$userId': typeof ManagerProfileUserIdRoute
   '/staff/profile/$userId': typeof StaffProfileUserIdRoute
+  '/manager/dashboard': typeof ManagerDashboardIndexRoute
   '/manager/schedules': typeof ManagerSchedulesIndexRoute
   '/manager/shifts': typeof ManagerShiftsIndexRoute
   '/manager/staffs': typeof ManagerStaffsIndexRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/staff': typeof StaffRouteRouteWithChildren
   '/manager/profile/$userId': typeof ManagerProfileUserIdRoute
   '/staff/profile/$userId': typeof StaffProfileUserIdRoute
+  '/manager/dashboard': typeof ManagerDashboardIndexRoute
   '/manager/schedules': typeof ManagerSchedulesIndexRoute
   '/manager/shifts': typeof ManagerShiftsIndexRoute
   '/manager/staffs': typeof ManagerStaffsIndexRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/staff': typeof StaffRouteRouteWithChildren
   '/manager/profile/$userId': typeof ManagerProfileUserIdRoute
   '/staff/profile/$userId': typeof StaffProfileUserIdRoute
+  '/manager/dashboard/': typeof ManagerDashboardIndexRoute
   '/manager/schedules/': typeof ManagerSchedulesIndexRoute
   '/manager/shifts/': typeof ManagerShiftsIndexRoute
   '/manager/staffs/': typeof ManagerStaffsIndexRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/staff'
     | '/manager/profile/$userId'
     | '/staff/profile/$userId'
+    | '/manager/dashboard'
     | '/manager/schedules'
     | '/manager/shifts'
     | '/manager/staffs'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/staff'
     | '/manager/profile/$userId'
     | '/staff/profile/$userId'
+    | '/manager/dashboard'
     | '/manager/schedules'
     | '/manager/shifts'
     | '/manager/staffs'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/staff'
     | '/manager/profile/$userId'
     | '/staff/profile/$userId'
+    | '/manager/dashboard/'
     | '/manager/schedules/'
     | '/manager/shifts/'
     | '/manager/staffs/'
@@ -230,6 +242,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManagerSchedulesIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
+    '/manager/dashboard/': {
+      id: '/manager/dashboard/'
+      path: '/dashboard'
+      fullPath: '/manager/dashboard'
+      preLoaderRoute: typeof ManagerDashboardIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
     '/staff/profile/$userId': {
       id: '/staff/profile/$userId'
       path: '/profile/$userId'
@@ -249,6 +268,7 @@ declare module '@tanstack/react-router' {
 
 interface ManagerRouteRouteChildren {
   ManagerProfileUserIdRoute: typeof ManagerProfileUserIdRoute
+  ManagerDashboardIndexRoute: typeof ManagerDashboardIndexRoute
   ManagerSchedulesIndexRoute: typeof ManagerSchedulesIndexRoute
   ManagerShiftsIndexRoute: typeof ManagerShiftsIndexRoute
   ManagerStaffsIndexRoute: typeof ManagerStaffsIndexRoute
@@ -257,6 +277,7 @@ interface ManagerRouteRouteChildren {
 
 const ManagerRouteRouteChildren: ManagerRouteRouteChildren = {
   ManagerProfileUserIdRoute: ManagerProfileUserIdRoute,
+  ManagerDashboardIndexRoute: ManagerDashboardIndexRoute,
   ManagerSchedulesIndexRoute: ManagerSchedulesIndexRoute,
   ManagerShiftsIndexRoute: ManagerShiftsIndexRoute,
   ManagerStaffsIndexRoute: ManagerStaffsIndexRoute,

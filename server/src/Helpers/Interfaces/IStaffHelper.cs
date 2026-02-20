@@ -10,7 +10,7 @@ namespace src.Helpers.Interfaces
 {
     public interface IStaffHelper
     {
-        Task<PagedResultDto<StaffResponseDto>> GetAllAsync(int page, int pageSize);
+        Task<PagedResultDto<StaffResponseDto>> GetAllAsync(string? email, int page, int pageSize);
         Task<StaffResponseDto> GetByIdAsync(Guid id);
         Task AddAsync(CreateStaffWithStationDto dto);
         Task UpdateAsync(Guid id, EditStaffWithStationDto dto);
@@ -19,7 +19,8 @@ namespace src.Helpers.Interfaces
         Task<IEnumerable<StationResponseDto>> GetStaffAssignedStationAsync(Guid staffId);
         Task<int> GetUnAssignedCountAsync();
         Task<Guid> GetStaffStationIdAsync(Guid staffId, Guid stationId);
-        Task<IEnumerable<StaffRestDayDto>> GetStaffsRestDaysAsync();
-        Task<StaffRestDayDto?> GetStaffRestDaysAsync(Guid staffId);
+        Task<IEnumerable<StaffAllRestDaysDto>> GetStaffsRestDaysAsync();
+        Task<StaffAllRestDaysDto?> GetStaffRestDaysAsync(Guid staffId);
+        Task EditEmailByIdAsync(Guid id, EditEmailDto email);
     }
 }

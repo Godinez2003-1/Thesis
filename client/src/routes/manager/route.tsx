@@ -9,7 +9,7 @@ import {
     useLoaderData,
     useLocation,
 } from "@tanstack/react-router"
-import {Calendar, Timer, User, Workflow} from "lucide-react"
+import {Calendar, CircuitBoard, Timer, User, Workflow} from "lucide-react"
 import React from "react"
 
 export const Route = createFileRoute("/manager")({
@@ -28,10 +28,16 @@ function RootComponent() {
     const location = useLocation()
     const routes: RouteProps[] = [
         {
+            title: "Dashboard",
+            to: "/manager/dashboard",
+            icon: <CircuitBoard />,
+            isActive: true,
+        },
+        {
             title: "Staffs",
             to: "/manager/staffs",
             icon: <User />,
-            isActive: true,
+            isActive: false,
         },
         {
             title: "Shifts",

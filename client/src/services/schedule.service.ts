@@ -11,7 +11,6 @@ export async function fetchAllScheduleByDateAsync(
         const {
             data: {success, message, data},
         } = await axios.get(`${baseUrl}/schedule/${date}`)
-        console.log(date)
         return {success, message, data}
     } catch (error) {
         console.log(error)

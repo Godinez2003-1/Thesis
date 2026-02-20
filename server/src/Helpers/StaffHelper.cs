@@ -21,12 +21,12 @@ namespace src.Helpers
             _staffRepository = staffRepository;
         }
 
-        public async Task<PagedResultDto<StaffResponseDto>> GetAllAsync(int page, int pageSize)
+        public async Task<PagedResultDto<StaffResponseDto>> GetAllAsync(string? email, int page, int pageSize)
         {
             if (page <= 0) page = 1;
             if (pageSize <= 10) pageSize = 10;
 
-            var (staffs, count) = await _staffRepository.GetPaginatedStaffsAsync(page, pageSize);
+            var (staffs, count) = await _staffRepository.GetPaginatedStaffsAsync(email, page, pageSize);
             var items = _mapper.Map<IEnumerable<StaffResponseDto>>(staffs);
 
             return new PagedResultDto<StaffResponseDto>
@@ -104,14 +104,20 @@ namespace src.Helpers
             return _staffRepository.GetStaffStationIdAsync(staffId, stationId);
         }
 
-        public async Task<IEnumerable<StaffRestDayDto>> GetStaffsRestDaysAsync()
+        public async Task<IEnumerable<StaffAllRestDaysDto>> GetStaffsRestDaysAsync()
         {
             return await _staffRepository.GetStaffsRestDaysAsync();
         }
 
-        public async Task<StaffRestDayDto?> GetStaffRestDaysAsync(Guid staffId)
+        public async Task<StaffAllRestDaysDto?> GetStaffRestDaysAsync(Guid staffId)
         {
             return await _staffRepository.GetStaffRestDaysAsync(staffId);
+        }
+
+        public Task EditEmailByIdAsync(Guid id, EditEmailDto email)
+        {
+            if (!_staffRepository.ExistsAsync(id).Result) throw new KeyNotFoundException("Staff not found");
+            return _staffRepository.EditEmailByIdAsync(id, email);
         }
     }
 }

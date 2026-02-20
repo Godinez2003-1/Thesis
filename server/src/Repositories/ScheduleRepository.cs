@@ -45,8 +45,22 @@ namespace src.Repositories
                     secondDay = random.Next(startDay + 1, daysInMonth + 1);
                 } while (secondDay == firstDay);
 
-                staff.FirstRestDay = new DateTime(year, month, firstDay);
-                staff.SecondRestDay = new DateTime(year, month, secondDay);
+                var restDays = new RestDay[]
+                {
+                    new()
+                    {
+                        RestDayId = Guid.NewGuid(),
+                        StaffId = staff.StaffId,
+                        RestDayDate = new DateTime(year, month, firstDay)
+                    },
+                    new()
+                    {
+                        RestDayId = Guid.NewGuid(),
+                        StaffId = staff.StaffId,
+                        RestDayDate = new DateTime(year, month, secondDay)
+                    }
+                };
+                await _context.RestDays.AddRangeAsync(restDays);
             }
 
             await _context.SaveChangesAsync();
@@ -115,6 +129,11 @@ namespace src.Repositories
                 for (int staffIndex = 0; staffIndex < shuffledStaffs.Count; staffIndex++)
                 {
                     var staff = shuffledStaffs[staffIndex];
+
+                    // Skip if staff is on rest day
+                    var isRestDay = await _context.RestDays.AnyAsync(rd => rd.StaffId == staff.StaffId && rd.RestDayDate.Date == scheduleDate.Date);
+                    if (isRestDay) continue;
+
 
                     // Get all stations this staff can work at
                     var availableStaffStations = staffStations

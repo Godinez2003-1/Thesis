@@ -21,12 +21,26 @@ namespace src.Repositories
             _emailService = emailService;
         }
 
-        public async Task<(IEnumerable<Staff> entities, int count)> GetPaginatedStaffsAsync(int page, int pageSize)
+        public async Task<(IEnumerable<Staff> entities, int count)> GetPaginatedStaffsAsync(string? email, int page, int pageSize)
         {
-            var query = _context.Staffs.AsQueryable();
-            var count = _context.Staffs.Count();
+            var query = _context.Staffs
+                .Where(s => s.Role == Role.Staff)
+                .AsQueryable();
 
-            var staffs = await query.OrderByDescending(s => s.CreatedAt).Where(s => s.Role == Role.Staff).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+            // Optional email filter
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                query = query.Where(s => s.Email.Contains(email));
+            }
+
+            var count = await query.CountAsync();
+
+            var staffs = await query
+                .OrderByDescending(s => s.CreatedAt)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
             return (staffs, count);
         }
 
@@ -110,26 +124,45 @@ namespace src.Repositories
             return _context.StaffStations.Where(ss => ss.StaffId == staffId && ss.StationId == stationId).Select(ss => ss.StaffStationId).FirstOrDefaultAsync();
         }
 
-        public async Task<IEnumerable<StaffRestDayDto>> GetStaffsRestDaysAsync()
+        public async Task<IEnumerable<StaffAllRestDaysDto>> GetStaffsRestDaysAsync()
         {
-            return await _context.Staffs.Select(s => new StaffRestDayDto()
-            {
-                Id = s.StaffId,
-                FullName = s.FirstName + " " + s.MiddleName + " " + s.LastName,
-                FirstRestDay = s.FirstRestDay,
-                SecondRestDay = s.SecondRestDay
-            }).ToListAsync();
+            return await _context.Staffs
+                .Where(s => s.Role == Role.Staff)
+                .Select(s => new StaffAllRestDaysDto
+                {
+                    Id = s.StaffId,
+                    FullName = s.FirstName + " " + s.MiddleName + " " + s.LastName,
+                    RestDays = _context.RestDays
+                        .Where(r => r.StaffId == s.StaffId)
+                        .OrderBy(r => r.RestDayDate)
+                        .Select(r => r.RestDayDate)
+                        .ToList()
+                })
+                .ToListAsync();
         }
 
-        public async Task<StaffRestDayDto?> GetStaffRestDaysAsync(Guid staffId)
+        public async Task<StaffAllRestDaysDto?> GetStaffRestDaysAsync(Guid staffId)
         {
-            return await _context.Staffs.Where(s => s.StaffId == staffId).Select(s => new StaffRestDayDto()
-            {
-                Id = s.StaffId,
-                FullName = s.FirstName + " " + s.MiddleName + " " + s.LastName,
-                FirstRestDay = s.FirstRestDay,
-                SecondRestDay = s.SecondRestDay
-            }).FirstOrDefaultAsync();
+            return await _context.Staffs
+                .Where(s => s.Role == Role.Staff && s.StaffId == staffId)
+                .Select(s => new StaffAllRestDaysDto()
+                {
+                    Id = s.StaffId,
+                    FullName = s.FirstName + " " + s.MiddleName + " " + s.LastName,
+                    RestDays = _context.RestDays
+                        .Where(r => r.StaffId == s.StaffId)
+                        .OrderBy(r => r.RestDayDate)
+                        .Select(r => r.RestDayDate)
+                        .ToList()
+                })
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task EditEmailByIdAsync(Guid id, EditEmailDto email)
+        {
+            var staff = await _context.Staffs.FindAsync(id) ?? throw new KeyNotFoundException("Staff not found");
+            staff.Email = email.Email;
+            await _context.SaveChangesAsync();
         }
     }
 }

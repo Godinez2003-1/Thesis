@@ -52,7 +52,7 @@ export function EditScheduleModal({
     })
 
     const [selectedStationId, setSelectedStationId] = useState<string | null>(
-        null
+        null,
     )
     const [selectedAssignmentId, setSelectedAssignmentId] = useState<
         string | null
@@ -174,7 +174,7 @@ export function EditScheduleModal({
                     {selectedAssignmentId && assignments?.data && (
                         <div className="flex gap-4">
                             <div className="flex-1">
-                                <Label>Assignment</Label>
+                                <Label>Position</Label>
                                 <Select
                                     value={selectedAssignmentId}
                                     onValueChange={(val) =>
@@ -202,7 +202,7 @@ export function EditScheduleModal({
                                     {assignments.data.find(
                                         (a) =>
                                             a.assignmentId ===
-                                            selectedAssignmentId
+                                            selectedAssignmentId,
                                     )?.sideDuty ?? "—"}
                                 </p>
                             </div>
