@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Humanizer;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using src.Data;
 using src.Dtos;
@@ -18,16 +16,23 @@ namespace src.Repositories
     {
         public StationRepository(OptiSchedDbContext context) : base(context)
         {
-
         }
 
-        public async Task<IEnumerable<Station>> GetAllAsync() => await _context.Stations.OrderByDescending(s => s.CreatedAt).ToListAsync();
+        public async Task<IEnumerable<Station>> GetAllAsync() 
+            => await _context.Stations
+                .Where(s => s.DeletedAt == null)
+                .OrderByDescending(s => s.CreatedAt)
+                .ToListAsync();
 
-        public async Task<Station> GetByIdAsync(Guid id) => await _context.Stations.FindAsync(id) ?? throw new KeyNotFoundException("Station not found");
+        public async Task<Station> GetByIdAsync(Guid id) 
+        {
+            var station = await _context.Stations.FirstOrDefaultAsync(s => s.StationId == id && s.DeletedAt == null);
+            return station ?? throw new KeyNotFoundException("Station not found");
+        }
 
         public async Task AddAsync(Station entity, List<CreateAssignmentDto> assignments)
         {
-            var existStation = await _context.Stations.FirstOrDefaultAsync(s => s.StationName == entity.StationName);
+            var existStation = await _context.Stations.FirstOrDefaultAsync(s => s.StationName == entity.StationName && s.DeletedAt == null);
             if (existStation != null) throw new ArgumentException("Station with this name already exists");
 
             using var transaction = await _context.Database.BeginTransactionAsync();
@@ -59,9 +64,10 @@ namespace src.Repositories
         public async Task UpdateAsync(Guid id, EditStationDto dto, List<EditAssignmentDto>? assignments)
         {
             var trackedEntity = await GetByIdAsync(id);
+
             if (trackedEntity.StationName != dto.StationName)
             {
-                var station = await _context.Stations.FirstOrDefaultAsync(s => s.StationName == dto.StationName);
+                var station = await _context.Stations.FirstOrDefaultAsync(s => s.StationName == dto.StationName && s.DeletedAt == null);
                 if (station != null) throw new ArgumentException("Station with this name already exists");
             }
 
@@ -69,17 +75,32 @@ namespace src.Repositories
 
             if (assignments != null)
             {
-                _context.Assignments.RemoveRange(_context.Assignments.Where(a => a.StationId == id));
-                await _context.SaveChangesAsync();
+                var existingAssignments = await _context.Assignments
+                    .Where(a => a.StationId == id && a.DeletedAt == null)
+                    .ToListAsync();
 
-                var assignmentEntities = assignments?.Select(a => new Assignment
+                foreach (var oldAss in existingAssignments)
+                {
+                    bool isUsedInSchedule = await _context.ScheduleDetails.AnyAsync(sd => sd.TaskId == oldAss.AssignmentId);
+
+                    if (!isUsedInSchedule)
+                    {
+                        _context.Assignments.Remove(oldAss);
+                    }
+                    else
+                    {
+                        oldAss.DeletedAt = DateTime.Now; 
+                    }
+                }
+
+                var assignmentEntities = assignments.Select(a => new Assignment
                 {
                     Position = a.Position,
                     SideDuty = a.SideDuty,
                     StationId = trackedEntity.StationId
                 }).ToList();
 
-                await _context.Assignments.AddRangeAsync(assignmentEntities!);
+                await _context.Assignments.AddRangeAsync(assignmentEntities);
             }
 
             await _context.SaveChangesAsync();
@@ -89,37 +110,29 @@ namespace src.Repositories
         {
             var station = await GetByIdAsync(id);
 
-            _context.Stations.Remove(station);
+            bool hasSchedules = await _context.ScheduleDetails.AnyAsync(sd => sd.StationId == id);
+            var staffStations = await _context.StaffStations.Where(ss => ss.StationId == id).ToListAsync();
+
+            if (!hasSchedules)
+            {
+                _context.StaffStations.RemoveRange(staffStations);
+                _context.Stations.Remove(station);
+            }
+            else
+            {
+                station.DeletedAt = DateTime.Now;
+                foreach (var ss in staffStations)
+                {
+                    ss.Status = false;
+                }
+            }
+
             await _context.SaveChangesAsync();
         }
 
         public async Task<bool> ExistsAsync(Guid id)
         {
-            return await _context.Stations.AnyAsync(s => s.StationId == id);
+            return await _context.Stations.AnyAsync(s => s.StationId == id && s.DeletedAt == null);
         }
-
-        // public async Task<(IEnumerable<StationAssignmentDto> assignedStations, int count)> GetAllWithAssignmentsAsync(int page, int pageSize, Guid stationId)
-        // {
-        //     var station = await _context.Stations.Include(s => s.Staffs)
-        //         .ThenInclude(st => st.Assignment)
-        //         .FirstOrDefaultAsync(s => s.StationId == stationId);
-
-        //     if (station == null || (!station.Staffs.Any() && !station.Assignments.Any())) return (new List<StationAssignmentDto>(), 0);
-
-        //     var assignedStation = station.Staffs
-        //         .Where(s => s.AssignmentId != null)
-        //         .Select(s => new StationAssignmentDto
-        //         {
-        //             StaffId = s.StaffId,
-        //             FullName = string.Join(" ", new[] { s.FirstName, s.MiddleName, s.LastName }.Where(n => !string.IsNullOrEmpty(n))),
-        //             AssignmentId = s.Assignment!.AssignmentId,
-        //             Position = s.Assignment.Position,
-        //             SideDuty = s.Assignment.SideDuty
-        //         })
-        //         .Skip((page - 1) * pageSize)
-        //         .Take(pageSize)
-        //         .ToList();
-        //     return (assignedStation, assignedStation.Count);
-        // }
     }
 }

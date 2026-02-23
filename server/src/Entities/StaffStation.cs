@@ -16,5 +16,6 @@ namespace src.Entities
         public Staff Staff { get; set; } = default!;
         public Guid StationId { get; set; }
         public Station Station { get; set; } = default!;
+        public bool Status { get; set; } // true = active, false = inactive
     }
 }

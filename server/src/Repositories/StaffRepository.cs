@@ -24,10 +24,9 @@ namespace src.Repositories
         public async Task<(IEnumerable<Staff> entities, int count)> GetPaginatedStaffsAsync(string? email, int page, int pageSize)
         {
             var query = _context.Staffs
-                .Where(s => s.Role == Role.Staff)
+                .Where(s => s.Role == Role.Staff && s.DeletedAt == null)
                 .AsQueryable();
 
-            // Optional email filter
             if (!string.IsNullOrWhiteSpace(email))
             {
                 query = query.Where(s => s.Email.Contains(email));
@@ -44,7 +43,11 @@ namespace src.Repositories
             return (staffs, count);
         }
 
-        public async Task<Staff> GetByIdAsync(Guid id) => await _context.Staffs.FindAsync(id) ?? throw new KeyNotFoundException("Staff not found");
+        public async Task<Staff> GetByIdAsync(Guid id) 
+        {
+            var staff = await _context.Staffs.FirstOrDefaultAsync(s => s.StaffId == id && s.DeletedAt == null);
+            return staff ?? throw new KeyNotFoundException("Staff not found");
+        }
 
         public async Task AddAsync(Staff entity, List<Guid> stationIds)
         {
@@ -53,14 +56,14 @@ namespace src.Repositories
 
             var staffId = staff.Entity.StaffId;
 
-            if (stationIds == null)
+            if (stationIds == null || !stationIds.Any())
             {
-                await _context.SaveChangesAsync();
                 return;
             }
 
-            await _context.StaffStations.AddRangeAsync(stationIds.Select(id => new StaffStation { StaffId = staffId, StationId = id }));
+            await _context.StaffStations.AddRangeAsync(stationIds.Distinct().Select(id => new StaffStation { StaffId = staffId, StationId = id, Status = true }));
             await _context.SaveChangesAsync();
+
             await _emailService.SendEmailAsync(staff.Entity.Email, "Welcome to OptiSched!", "Username: " + staff.Entity.Username + "\nPassword: " + staff.Entity.Password);
         }
 
@@ -69,65 +72,107 @@ namespace src.Repositories
             var trackedEntity = await GetByIdAsync(id);
             _context.Entry(trackedEntity).CurrentValues.SetValues(dto);
 
-            var staffStations = await _context.StaffStations.Where(ss => ss.StaffId == id).ToListAsync();
-            _context.StaffStations.RemoveRange(staffStations);
+            var existingStaffStations = await _context.StaffStations.Where(ss => ss.StaffId == id).ToListAsync();
 
-            if (stationIds == null)
+            if (stationIds == null || !stationIds.Any())
             {
-                await _context.SaveChangesAsync();
-                return;
+                foreach (var ss in existingStaffStations)
+                {
+                    ss.Status = false;
+                }
             }
-            await _context.StaffStations.AddRangeAsync(stationIds.Select(stationId => new StaffStation { StaffId = id, StationId = stationId }));
+            else
+            {
+                var uniqueStationIds = stationIds.Distinct().ToList();
+
+                foreach (var ss in existingStaffStations)
+                {
+                    ss.Status = uniqueStationIds.Contains(ss.StationId);
+                }
+
+                var existingStationIds = existingStaffStations.Select(ss => ss.StationId).ToList();
+                var newStationIds = stationIds.Except(existingStationIds).ToList();
+
+                if (newStationIds.Any())
+                {
+                    var newStaffStations = newStationIds.Select(stationId => new StaffStation 
+                    { 
+                        StaffId = id, 
+                        StationId = stationId, 
+                        Status = true 
+                    });
+                    await _context.StaffStations.AddRangeAsync(newStaffStations);
+                }
+            }
+
             await _context.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(Guid id)
         {
             var staff = await GetByIdAsync(id);
+            
+            staff.DeletedAt = DateTime.Now;
 
-            _context.Staffs.Remove(staff);
+            var staffStations = await _context.StaffStations.Where(ss => ss.StaffId == id).ToListAsync();
+            foreach (var ss in staffStations)
+            {
+                ss.Status = false;
+            }
+
             await _context.SaveChangesAsync();
         }
 
-
         public async Task<bool> ExistsAsync(Guid id)
         {
-            return await _context.Staffs.AnyAsync(s => s.StaffId == id);
+            return await _context.Staffs.AnyAsync(s => s.StaffId == id && s.DeletedAt == null);
         }
 
         public async Task AddStaffToStationAsync(Guid staffId, List<Guid> stationIds)
         {
-            var staffStations = stationIds.Select(id => new StaffStation { StaffId = staffId, StationId = id }).ToList();
-            await _context.StaffStations.AddRangeAsync(staffStations);
+            foreach (var stationId in stationIds.Distinct())
+            {
+                var existing = await _context.StaffStations.FirstOrDefaultAsync(ss => ss.StaffId == staffId && ss.StationId == stationId);
+                if (existing != null)
+                {
+                    existing.Status = true; 
+                }
+                else
+                {
+                    await _context.StaffStations.AddAsync(new StaffStation { StaffId = staffId, StationId = stationId, Status = true });
+                }
+            }
             await _context.SaveChangesAsync();
         }
 
         public async Task<IEnumerable<StationResponseDto>> GetStaffAssignedStationAsync(Guid staffId)
         {
-            var stations = await _context.StaffStations.Include(ss => ss.Station)
-                .Where(ss => ss.StaffId == staffId)
+            return await _context.StaffStations.Include(ss => ss.Station)
+                .Where(ss => ss.StaffId == staffId && ss.Status == true) 
                 .Select(ss => new StationResponseDto()
                 {
                     StationId = ss.StationId,
                     StationName = ss.Station.StationName
                 }).ToListAsync();
-            return stations;
         }
 
         public async Task<int> GetUnAssignedCountAsync()
         {
-            return await _context.Staffs.Where(s => s.Assigned == false && s.Role == Role.Staff).CountAsync();
+            return await _context.Staffs.Where(s => s.Assigned == false && s.Role == Role.Staff && s.DeletedAt == null).CountAsync();
         }
 
         public Task<Guid> GetStaffStationIdAsync(Guid staffId, Guid stationId)
         {
-            return _context.StaffStations.Where(ss => ss.StaffId == staffId && ss.StationId == stationId).Select(ss => ss.StaffStationId).FirstOrDefaultAsync();
+            return _context.StaffStations
+                .Where(ss => ss.StaffId == staffId && ss.StationId == stationId && ss.Status == true)
+                .Select(ss => ss.StaffStationId)
+                .FirstOrDefaultAsync();
         }
 
         public async Task<IEnumerable<StaffAllRestDaysDto>> GetStaffsRestDaysAsync()
         {
             return await _context.Staffs
-                .Where(s => s.Role == Role.Staff)
+                .Where(s => s.Role == Role.Staff && s.DeletedAt == null)
                 .Select(s => new StaffAllRestDaysDto
                 {
                     Id = s.StaffId,
@@ -144,7 +189,7 @@ namespace src.Repositories
         public async Task<StaffAllRestDaysDto?> GetStaffRestDaysAsync(Guid staffId)
         {
             return await _context.Staffs
-                .Where(s => s.Role == Role.Staff && s.StaffId == staffId)
+                .Where(s => s.Role == Role.Staff && s.StaffId == staffId && s.DeletedAt == null)
                 .Select(s => new StaffAllRestDaysDto()
                 {
                     Id = s.StaffId,
@@ -160,7 +205,7 @@ namespace src.Repositories
 
         public async Task EditEmailByIdAsync(Guid id, EditEmailDto email)
         {
-            var staff = await _context.Staffs.FindAsync(id) ?? throw new KeyNotFoundException("Staff not found");
+            var staff = await GetByIdAsync(id);
             staff.Email = email.Email;
             await _context.SaveChangesAsync();
         }

@@ -8,7 +8,6 @@ using src.Enums;
 
 namespace src.Entities
 {
-    [Index(nameof(Email), IsUnique = true)]
     public class Staff
     {
         [Key]
@@ -44,6 +43,7 @@ namespace src.Entities
         public bool Assigned { get; set; } = false;
         public bool IsSystemGenerated { get; set; } = true;
         public ICollection<RestDay> RestDays { get; set; } = new List<RestDay>();
+        public DateTime? DeletedAt { get; set; }
     }
 
 }

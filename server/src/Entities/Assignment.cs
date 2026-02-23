@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace src.Entities
 {
-    [Index(nameof(Position), IsUnique = true)]
     public class Assignment
     {
         public Guid AssignmentId { get; set; }
@@ -15,5 +14,6 @@ namespace src.Entities
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public Guid StationId { get; set; }
         public Station Station { get; set; } = default!;
+        public DateTime? DeletedAt { get; set; }
     }
 }

@@ -15,13 +15,15 @@ namespace src.Repositories
     {
         public AssignmentRepository(OptiSchedDbContext context) : base(context)
         {
-
         }
 
         public async Task<IEnumerable<Assignment>> GetAllByStationIdAsync(Guid stationId)
         {
-            return await _context.Assignments.Where(a => a.StationId == stationId).ToListAsync();
+            return await _context.Assignments
+                .Where(a => a.StationId == stationId && a.DeletedAt == null)
+                .ToListAsync();
         }
+
         public async Task AddAsync(Assignment entity, Guid stationId)
         {
             entity.StationId = stationId;
@@ -29,15 +31,28 @@ namespace src.Repositories
             await _context.SaveChangesAsync();
         }
 
-        public Task<bool> ExistsAsync(Guid assignmentId)
+        public async Task<bool> ExistsAsync(Guid assignmentId)
         {
-            return _context.Assignments.AnyAsync(a => a.AssignmentId == assignmentId);
+            return await _context.Assignments.AnyAsync(a => a.AssignmentId == assignmentId && a.DeletedAt == null);
         }
 
         public async Task DeleteByIdAsync(Guid assignmentId)
         {
-            var assignment = _context.Assignments.FirstOrDefault(a => a.AssignmentId == assignmentId);
-            _context.Assignments.Remove(assignment!);
+            var assignment = await _context.Assignments.FindAsync(assignmentId);
+            
+            if (assignment == null) return;
+
+            bool isUsedInSchedule = await _context.ScheduleDetails.AnyAsync(sd => sd.TaskId == assignmentId);
+
+            if (!isUsedInSchedule)
+            {
+                _context.Assignments.Remove(assignment);
+            }
+            else
+            {
+                assignment.DeletedAt = DateTime.Now;
+            }
+
             await _context.SaveChangesAsync();
         }
     }
