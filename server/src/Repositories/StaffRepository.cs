@@ -111,13 +111,23 @@ namespace src.Repositories
         public async Task DeleteAsync(Guid id)
         {
             var staff = await GetByIdAsync(id);
-            
+            var today = DateTime.Today;
+
             staff.DeletedAt = DateTime.Now;
 
             var staffStations = await _context.StaffStations.Where(ss => ss.StaffId == id).ToListAsync();
             foreach (var ss in staffStations)
             {
                 ss.Status = false;
+            }
+
+            var futureSchedules = await _context.ScheduleDetails
+                .Where(sd => sd.StaffId == id && sd.Schedule.Date >= today)
+                .ToListAsync();
+
+            foreach (var detail in futureSchedules)
+            {
+                detail.StaffId = null;
             }
 
             await _context.SaveChangesAsync();

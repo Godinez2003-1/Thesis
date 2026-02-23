@@ -39,18 +39,28 @@ namespace src.Repositories
         public async Task DeleteByIdAsync(Guid assignmentId)
         {
             var assignment = await _context.Assignments.FindAsync(assignmentId);
-            
             if (assignment == null) return;
 
-            bool isUsedInSchedule = await _context.ScheduleDetails.AnyAsync(sd => sd.TaskId == assignmentId);
+            var today = DateTime.Today;
 
-            if (!isUsedInSchedule)
+            bool hasPastSchedules = await _context.ScheduleDetails.AnyAsync(sd => sd.TaskId == assignmentId && sd.Schedule.Date < today);
+
+            if (!hasPastSchedules)
             {
                 _context.Assignments.Remove(assignment);
             }
             else
             {
                 assignment.DeletedAt = DateTime.Now;
+            }
+
+            var futureSchedules = await _context.ScheduleDetails
+                .Where(sd => sd.TaskId == assignmentId && sd.Schedule.Date >= today)
+                .ToListAsync();
+
+            foreach (var detail in futureSchedules)
+            {
+                detail.TaskId = null;
             }
 
             await _context.SaveChangesAsync();

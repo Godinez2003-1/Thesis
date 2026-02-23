@@ -21,73 +21,59 @@ namespace src.HangfireJobs
 
         public void Execute()
         {
-            // Start of week (Monday)
-            var today = DateTime.Today;
-            //var today = new DateTime(2026, 2, 9);
+            var today = new DateTime(2026, 2, 16);
 
-
-            // Calculate days since Monday (0 = Monday, 1 = Tuesday, etc.)
             int daysSinceMonday = ((int)today.DayOfWeek - (int)DayOfWeek.Monday + 7) % 7;
-            var startDate = today.AddDays(-daysSinceMonday); // This gives us the Monday
+            var startDate = today.AddDays(-daysSinceMonday); 
 
             var staffs = _context.Staffs
-                .Where(s => s.Role == Role.Staff)
+                .Where(s => s.Role == Role.Staff && s.DeletedAt == null)
                 .OrderBy(s => s.StaffId)
                 .ToList();
 
             var shifts = _context.Shifts
+                .Where(s => s.DeletedAt == null)
                 .OrderBy(s => s.ShiftId)
                 .ToList();
 
-            // Load staff stations with their stations and assignments
             var staffStations = _context.StaffStations
                 .Include(ss => ss.Station)
-                    .ThenInclude(st => st.Assignments.OrderBy(a => a.Position))
+                    .ThenInclude(st => st.Assignments.Where(a => a.DeletedAt == null).OrderBy(a => a.Position))
+                .Where(ss => ss.Status == true)
                 .OrderBy(ss => ss.StaffStationId)
                 .ToList();
 
             if (!staffs.Any() || !shifts.Any() || !staffStations.Any())
                 return;
 
-
-            // ROTATION TRACKERS
             Dictionary<Guid, int> staffStationRotation = new();
 
-            // 7-day schedule (Monday to Sunday)
             for (int day = 0; day < 7; day++)
             {
                 var scheduleDate = startDate.AddDays(day);
                 _logger.LogInformation(scheduleDate.ToString());
+                
                 var schedule = new Schedule
                 {
                     Date = scheduleDate
-
                 };
 
                 _context.Schedules.Add(schedule);
                 _context.SaveChanges();
 
-
-                // Track assignment usage counts per station for today
                 Dictionary<Guid, Dictionary<Guid, int>> stationAssignmentUsage = new();
-
-                // Track station usage for balancing
                 Dictionary<Guid, int> stationUsageCount = new();
 
-                // Shuffle staff order each day for more variation
                 var shuffledStaffs = staffs.OrderBy(s => Guid.NewGuid()).ToList();
 
                 for (int staffIndex = 0; staffIndex < shuffledStaffs.Count; staffIndex++)
                 {
                     var staff = shuffledStaffs[staffIndex];
 
-                    // SKIP IF STAFF IS ON REST DAY
                     bool isRestDay = _context.RestDays.Any(r => r.StaffId == staff.StaffId && r.RestDayDate.Date == scheduleDate.Date);
 
                     if (isRestDay) continue;
 
-
-                    // Get all stations this staff can work at
                     var availableStaffStations = staffStations
                         .Where(ss => ss.StaffId == staff.StaffId)
                         .OrderBy(ss => ss.StaffStationId)
@@ -96,11 +82,9 @@ namespace src.HangfireJobs
                     if (!availableStaffStations.Any())
                         continue;
 
-                    // Initialize station rotation for this staff if needed
                     if (!staffStationRotation.ContainsKey(staff.StaffId))
                         staffStationRotation[staff.StaffId] = staffIndex;
 
-                    // Get candidate stations ordered by least usage
                     var candidateStations = availableStaffStations
                         .Select(ss => new
                         {
@@ -110,7 +94,7 @@ namespace src.HangfireJobs
                                 ? stationUsageCount[ss.Station.StationId]
                                 : 0
                         })
-                        .OrderBy(x => x.UsageCount) // Least used stations first
+                        .OrderBy(x => x.UsageCount) 
                         .ThenBy(x => x.StaffStation.StaffStationId)
                         .ToList();
 
@@ -121,7 +105,6 @@ namespace src.HangfireJobs
                     var staffStation = selectedCandidate.StaffStation;
                     var station = selectedCandidate.Station;
 
-                    // Update station usage count
                     if (!stationUsageCount.ContainsKey(station.StationId))
                         stationUsageCount[station.StationId] = 0;
                     stationUsageCount[station.StationId]++;
@@ -131,7 +114,6 @@ namespace src.HangfireJobs
 
                     var assignments = station.Assignments.OrderBy(a => a.Position).ToList();
 
-                    // Initialize assignment usage tracking for this station if needed
                     if (!stationAssignmentUsage.ContainsKey(station.StationId))
                     {
                         stationAssignmentUsage[station.StationId] = new Dictionary<Guid, int>();
@@ -141,11 +123,10 @@ namespace src.HangfireJobs
                         }
                     }
 
-                    // Find the least used assignment at this station
                     var assignmentUsageDict = stationAssignmentUsage[station.StationId];
                     var leastUsedAssignment = assignments
                         .OrderBy(a => assignmentUsageDict.ContainsKey(a.AssignmentId) ? assignmentUsageDict[a.AssignmentId] : 0)
-                        .ThenBy(a => Guid.NewGuid()) // Random tiebreaker
+                        .ThenBy(a => Guid.NewGuid()) 
                         .FirstOrDefault();
 
                     if (leastUsedAssignment == null)
@@ -153,41 +134,27 @@ namespace src.HangfireJobs
 
                     var assignment = leastUsedAssignment;
 
-                    // Update assignment usage count
                     if (!assignmentUsageDict.ContainsKey(assignment.AssignmentId))
                         assignmentUsageDict[assignment.AssignmentId] = 0;
                     assignmentUsageDict[assignment.AssignmentId]++;
 
-                    // Get shift
                     int shiftIndex = (day + staffIndex) % shifts.Count;
                     var shift = shifts[shiftIndex];
 
-                    // Create schedule detail
                     _context.ScheduleDetails.Add(new ScheduleDetail
                     {
                         ScheduleId = schedule.ScheduleId,
                         StaffId = staff.StaffId,
-                        FullName = staff.FirstName + " " + staff.MiddleName + " " + staff.LastName,
-                        ShiftName = shift.ShiftName,
-                        TimeIn = shift.TimeIn,
-                        TimeOut = shift.TimeOut,
-                        BreakStart = shift.BreakStart,
-                        BreakEnd = shift.BreakEnd,
-                        StationName = station.StationName,
-                        Position = assignment.Position,
-                        SideDuty = assignment.SideDuty,
+                        ShiftId = shift.ShiftId,
+                        StationId = station.StationId,
+                        TaskId = assignment.AssignmentId 
                     });
+                    
                     staff.Assigned = true;
                 }
 
                 _context.SaveChanges();
-
             }
-
         }
-
-
-
-
     }
 }

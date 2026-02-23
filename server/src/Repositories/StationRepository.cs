@@ -109,11 +109,12 @@ namespace src.Repositories
         public async Task DeleteAsync(Guid id)
         {
             var station = await GetByIdAsync(id);
+            var today = DateTime.Today;
 
-            bool hasSchedules = await _context.ScheduleDetails.AnyAsync(sd => sd.StationId == id);
+            bool hasPastSchedules = await _context.ScheduleDetails.AnyAsync(sd => sd.StationId == id && sd.Schedule.Date < today);
             var staffStations = await _context.StaffStations.Where(ss => ss.StationId == id).ToListAsync();
 
-            if (!hasSchedules)
+            if (!hasPastSchedules)
             {
                 _context.StaffStations.RemoveRange(staffStations);
                 _context.Stations.Remove(station);
@@ -121,10 +122,16 @@ namespace src.Repositories
             else
             {
                 station.DeletedAt = DateTime.Now;
-                foreach (var ss in staffStations)
-                {
-                    ss.Status = false;
-                }
+                foreach (var ss in staffStations) ss.Status = false;
+            }
+
+            var futureSchedules = await _context.ScheduleDetails
+                .Where(sd => sd.StationId == id && sd.Schedule.Date >= today)
+                .ToListAsync();
+
+            foreach (var detail in futureSchedules)
+            {
+                detail.StationId = null;
             }
 
             await _context.SaveChangesAsync();

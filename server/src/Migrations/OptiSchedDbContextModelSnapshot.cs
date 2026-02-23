@@ -31,6 +31,9 @@ namespace src.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Position")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -45,7 +48,8 @@ namespace src.Migrations
                     b.HasKey("AssignmentId");
 
                     b.HasIndex("Position")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[DeletedAt] IS NULL");
 
                     b.HasIndex("StationId");
 
@@ -91,47 +95,32 @@ namespace src.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<TimeSpan>("BreakEnd")
-                        .HasColumnType("time");
-
-                    b.Property<TimeSpan>("BreakStart")
-                        .HasColumnType("time");
-
-                    b.Property<string>("FullName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Position")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<Guid>("ScheduleId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("ShiftName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SideDuty")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("StaffId")
+                    b.Property<Guid?>("ShiftId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("StationName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid?>("StaffId")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<TimeSpan>("TimeIn")
-                        .HasColumnType("time");
+                    b.Property<Guid?>("StationId")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<TimeSpan>("TimeOut")
-                        .HasColumnType("time");
+                    b.Property<Guid?>("TaskId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("ScheduleDetailId");
 
                     b.HasIndex("ScheduleId");
+
+                    b.HasIndex("ShiftId");
+
+                    b.HasIndex("StaffId");
+
+                    b.HasIndex("StationId");
+
+                    b.HasIndex("TaskId");
 
                     b.ToTable("ScheduleDetails");
                 });
@@ -149,6 +138,9 @@ namespace src.Migrations
                         .HasColumnType("time");
 
                     b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("ShiftName")
@@ -176,6 +168,9 @@ namespace src.Migrations
                         .HasColumnType("bit");
 
                     b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Email")
@@ -216,7 +211,8 @@ namespace src.Migrations
                     b.HasKey("StaffId");
 
                     b.HasIndex("Email")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[DeletedAt] IS NULL");
 
                     b.ToTable("Staffs");
                 });
@@ -232,6 +228,9 @@ namespace src.Migrations
 
                     b.Property<Guid>("StationId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Status")
+                        .HasColumnType("bit");
 
                     b.HasKey("StaffStationId");
 
@@ -251,6 +250,9 @@ namespace src.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("StationName")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -258,7 +260,8 @@ namespace src.Migrations
                     b.HasKey("StationId");
 
                     b.HasIndex("StationName")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[DeletedAt] IS NULL");
 
                     b.ToTable("Stations");
                 });
@@ -293,7 +296,35 @@ namespace src.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("src.Entities.Shift", "Shift")
+                        .WithMany()
+                        .HasForeignKey("ShiftId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("src.Entities.Staff", "Staff")
+                        .WithMany()
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("src.Entities.Station", "Station")
+                        .WithMany()
+                        .HasForeignKey("StationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("src.Entities.Assignment", "Task")
+                        .WithMany()
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Schedule");
+
+                    b.Navigation("Shift");
+
+                    b.Navigation("Staff");
+
+                    b.Navigation("Station");
+
+                    b.Navigation("Task");
                 });
 
             modelBuilder.Entity("src.Entities.StaffStation", b =>

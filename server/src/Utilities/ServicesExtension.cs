@@ -82,7 +82,7 @@ namespace src.Utilities
 
         public static IServiceCollection AddHangfireService(this IServiceCollection services, IConfiguration configuration)
         {
-            var connectionString = "Server=LAPTOP-UO5AT831\\SQLEXPRESS;Database=HangfireDb;Trusted_Connection=True;TrustServerCertificate=True;";
+            var connectionString = "Server=WIRELESS\\SQLEXPRESS;Database=HangfireDb;Trusted_Connection=True;TrustServerCertificate=True;";
             services.AddHangfire(configuration => configuration.UseSqlServerStorage(connectionString));
 
             services.AddHangfireServer();

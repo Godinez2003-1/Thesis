@@ -79,7 +79,7 @@ function RouteComponent() {
         }
     }, [response, activeStation])
 
-    if (isStationPending || isAssignmentPending)
+    if (isStationPending && isAssignmentPending)
         return (
             <div className="flex-1 h-screen flex items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />

@@ -210,6 +210,14 @@ namespace src.Repositories
                 .FirstOrDefaultAsync(ss => ss.StaffStationId == dto.StaffStationId && ss.Status == true)
                 ?? throw new KeyNotFoundException($"StaffStation with ID {dto.StaffStationId} not found.");
 
+            var schedules = await _context.Schedules.Where(s => s.ScheduleId == schedule.ScheduleId).ToListAsync();
+
+            foreach (var sch in schedules)
+            {
+               if(sch.Date.Date < DateTime.Today)
+                   throw new InvalidOperationException("Cannot edit schedule details for past schedules.");
+            }
+
             schedule.ShiftId = dto.ShiftId;
             schedule.TaskId = dto.AssignmentId;
             schedule.StationId = staffStation.StationId;
@@ -227,16 +235,16 @@ namespace src.Repositories
             return await _context.Schedules.SelectMany(s => s.ScheduleDetails.Select(detail => new ScheduleResponseDto
             {
                 ScheduleId = detail.ScheduleDetailId,
-                StaffId = detail.StaffId,
-                FullName = detail.Staff.FirstName + " " + detail.Staff.MiddleName + " " + detail.Staff.LastName,
-                ShiftName = detail.Shift.ShiftName,
-                TimeIn = detail.Shift.TimeIn,
-                TimeOut = detail.Shift.TimeOut,
-                BreakStart = detail.Shift.BreakStart,
-                BreakEnd = detail.Shift.BreakEnd,
-                StationName = detail.Station.StationName,
-                Position = detail.Task.Position,
-                SideDuty = detail.Task.SideDuty,
+                StaffId = detail.StaffId ?? Guid.Empty,
+                FullName = detail.Staff != null? detail.Staff.FirstName + " " + detail.Staff.MiddleName + " " + detail.Staff.LastName : "Unassigned Staff",
+                ShiftName = detail.Shift != null ? detail.Shift.ShiftName : "Unassigned Shift", 
+                TimeIn = detail.Shift != null ? detail.Shift.TimeIn : new TimeOnly(0,0,0),
+                TimeOut = detail.Shift != null ? detail.Shift.TimeOut : new TimeOnly(0,0,0),
+                BreakStart = detail.Shift != null ? detail.Shift.BreakStart : new TimeOnly(0,0,0),
+                BreakEnd = detail.Shift != null ? detail.Shift.BreakEnd : new TimeOnly(0,0,0),
+                StationName = detail.Station != null ? detail.Station.StationName : "Unassigned Station",
+                Position = detail.Task != null ? detail.Task.Position : "Unassigned Position",
+                SideDuty = detail.Task != null ? detail.Task.SideDuty : "Unassigned Side Duty",
                 Date = s.Date
             }))
             .ToListAsync();
@@ -249,16 +257,16 @@ namespace src.Repositories
                 .SelectMany(s => s.ScheduleDetails.Select(detail => new ScheduleResponseDto
                 {
                     ScheduleId = detail.ScheduleDetailId,
-                    StaffId = detail.StaffId,
-                    FullName = detail.Staff.FirstName + " " + detail.Staff.MiddleName + " " + detail.Staff.LastName,
-                    ShiftName = detail.Shift.ShiftName,
-                    TimeIn = detail.Shift.TimeIn,
-                    TimeOut = detail.Shift.TimeOut,
-                    BreakStart = detail.Shift.BreakStart,
-                    BreakEnd = detail.Shift.BreakEnd,
-                    StationName = detail.Station.StationName,
-                    Position = detail.Task.Position,
-                    SideDuty = detail.Task.SideDuty,
+                    StaffId = detail.StaffId ?? Guid.Empty,
+                    FullName = detail.Staff != null ? detail.Staff.FirstName + " " + detail.Staff.MiddleName + " " + detail.Staff.LastName : "Unassigned Staff",
+                    ShiftName = detail.Shift != null ? detail.Shift.ShiftName : "Unassigned Shift",
+                    TimeIn = detail.Shift != null ? detail.Shift.TimeIn : new TimeOnly(0,0,0),
+                    TimeOut = detail.Shift != null ? detail.Shift.TimeOut : new TimeOnly(0,0,0),
+                    BreakStart = detail.Shift != null ? detail.Shift.BreakStart : new TimeOnly(0,0,0),
+                    BreakEnd = detail.Shift != null ? detail.Shift.BreakEnd : new TimeOnly(0,0,0),
+                    StationName = detail.Station != null ? detail.Station.StationName : "Unassigned Station",
+                    Position = detail.Task != null ? detail.Task.Position : "Unassigned Position",
+                    SideDuty = detail.Task != null ? detail.Task.SideDuty : "Unassigned Side Duty",
                     Date = s.Date
                 }))
                 .ToListAsync();
@@ -280,16 +288,16 @@ namespace src.Repositories
                     .Select(detail => new ScheduleResponseDto
                     {
                         ScheduleId = detail.ScheduleDetailId,
-                        StaffId = detail.StaffId,
-                        FullName = detail.Staff.FirstName + " " + detail.Staff.MiddleName + " " + detail.Staff.LastName,
-                        ShiftName = detail.Shift.ShiftName,
-                        TimeIn = detail.Shift.TimeIn,
-                        TimeOut = detail.Shift.TimeOut,
-                        BreakStart = detail.Shift.BreakStart,
-                        BreakEnd = detail.Shift.BreakEnd,
-                        StationName = detail.Station.StationName,
-                        Position = detail.Task.Position,
-                        SideDuty = detail.Task.SideDuty,
+                        StaffId = detail.StaffId ?? Guid.Empty,
+                        FullName = detail.Staff != null ? detail.Staff.FirstName + " " + detail.Staff.MiddleName + " " + detail.Staff.LastName : "Unassigned Staff",
+                        ShiftName = detail.Shift != null ? detail.Shift.ShiftName : "Unassigned Shift",
+                        TimeIn = detail.Shift != null ? detail.Shift.TimeIn : new TimeOnly(0,0,0),
+                        TimeOut = detail.Shift != null ? detail.Shift.TimeOut : new TimeOnly(0,0,0),
+                        BreakStart = detail.Shift != null ? detail.Shift.BreakStart : new TimeOnly(0,0,0),
+                        BreakEnd = detail.Shift != null ? detail.Shift.BreakEnd : new TimeOnly(0,0,0),
+                        StationName = detail.Station != null ? detail.Station.StationName : "Unassigned Station",
+                        Position = detail.Task != null ? detail.Task.Position : "Unassigned Position",
+                        SideDuty = detail.Task != null ? detail.Task.SideDuty : "Unassigned Side Duty",
                         Date = s.Date
                     }))
                 .ToListAsync();
